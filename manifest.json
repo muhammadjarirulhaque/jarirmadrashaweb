@@ -1,0 +1,15 @@
+{
+  "name": "মাদ্রাসা ম্যানেজমেন্ট সফটওয়্যার",
+  "short_name": "মাদ্রাসা",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
