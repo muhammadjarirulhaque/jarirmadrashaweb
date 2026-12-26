@@ -1619,7 +1619,17 @@ function openNoticeModal(nt) {
   document.getElementById('noticeModal').style.display = 'flex';
 }
 function getTcColNames() {
-  var def = new Array("নং", "নাম", "পদবী", "মোবাইল", "মূল বেতন", "জানু", "ফেব্রু", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "ডিসে", "১ম ঈদ বোনাস", "২য় ঈদ বোনাস", "১ম পরীক্ষা পরীক্ষক", "২য় পরীক্ষা পরীক্ষক", "৩য় পরীক্ষা পরীক্ষক", "মোট", "পরিশোধ", "বকেয়া", "অ্যাকশন");
+  var exList = db.exams || new Array();
+  var ex1 = (exList[0] && exList[0].name) ? exList[0].name + " পরীক্ষক" : "১ম পরীক্ষা পরীক্ষক";
+  var ex2 = (exList[1] && exList[1].name) ? exList[1].name + " পরীক্ষক" : "২য় পরীক্ষা পরীক্ষক";
+  var ex3 = (exList[2] && exList[2].name) ? exList[2].name + " পরীক্ষক" : "৩য় পরীক্ষা পরীক্ষক";
+
+  var def = new Array(
+    "নং", "নাম", "পদবী", "মোবাইল", "মূল বেতন",
+    "জানু", "ফেব্রু", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টে", "অক্টো", "নভে", "ডিসে",
+    "১ম ঈদ বোনাস", "২য় ঈদ বোনাস", ex1, ex2, ex3,
+    "মোট", "পরিশোধ", "বকেয়া", "অ্যাকশন"
+  );
   if (!db.customHeads) db.customHeads = {};
   return def.map(function(d, idx) {
     return (db.customHeads['tc_h_' + idx] !== undefined && db.customHeads['tc_h_' + idx] !== '') ? db.customHeads['tc_h_' + idx] : d;
