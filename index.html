@@ -1145,12 +1145,6 @@ function delSubject() {
     subs.splice(idx, 1); drawResultAll(); saveAll(true);
   }
 }
-  var names = subs.map(function(s, i) { return (i + 1) + ". " + s.name; }).join("\n");
-  var idx = Number(prompt("কোন বিষয়টি মুছতে চান? নম্বর লিখুন:\n" + names)) - 1;
-  if (idx >= 0 && idx < subs.length) {
-    subs.splice(idx, 1); drawResultAll(); saveAll(true);
-  }
-}
 
 function getStColNames() {
   var exList = db.exams || new Array();
