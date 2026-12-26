@@ -168,7 +168,6 @@
     </div>
   </div>
 </div>
-
 <div id="b1" class="box">
   <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
     <select id="cls" onchange="drawSt()"></select>
@@ -189,6 +188,7 @@
   </div>
   <table id="t1"></table>
 </div>
+
 <div id="b2" class="box">
   <button class="btn" style="background:#10b981;" onclick="addTc()">+ শিক্ষক/শিক্ষিকা যোগ</button>
   <button class="btn" style="background:#0d9488;" onclick="openIdCard('staff')">শিক্ষক-কর্মচারী আইডি কার্ড</button>
@@ -213,7 +213,6 @@
   <button class="btn" style="background:#3b82f6;" onclick="openReport()">আয়-ব্যয় রিপোর্ট প্রিন্ট</button>
   <table id="t3"></table>
 </div>
-
 <div id="b4" class="box">
   <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:10px; background:#f0fdf4; padding:8px; border-radius:6px;">
     <b>শ্রেণি:</b>
@@ -267,7 +266,7 @@
     <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f8fafc; padding:8px; border-radius:6px;">
       <div>
         <b>শিক্ষার্থী নির্বাচন করুন:</b>
-        <select id="cbStudent" onchange="drawComboCard()" style="font-weight:bold; color:#0f766e;"></select>
+        <select id="coStudent" onchange="drawComboCard()" style="font-weight:bold; color:#0f766e;"></select>
       </div>
       <div>
         <button class="btn" style="background:#3b82f6;" onclick="printSection('cbPrintBox')">কার্ড প্রিন্ট (A4)</button>
@@ -327,7 +326,6 @@
   </div>
   <div id="noticeList"></div>
 </div>
-
 <div id="stBioModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:12px;">
   <div id="stBioPrintBox" style="background:white; width:96%; max-width:740px; padding:14px; border-radius:8px; border:2.5px solid #0284c7; margin:auto;">
     <div class="noprint" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#eff6ff; padding:8px; border-radius:6px;">
@@ -348,6 +346,7 @@
     <div id="stBioContent"></div>
   </div>
 </div>
+
 <div id="staffBioModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:12px;">
   <div id="staffBioPrintBox" style="background:white; width:96%; max-width:680px; padding:14px; border-radius:8px; border:2.5px solid #0f766e; margin:auto;">
     <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:10px;">
@@ -365,7 +364,6 @@
     </div>
   </div>
 </div>
-
 <div id="idCardModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:12px;">
   <div class="admit-box" style="background:white; width:96%; max-width:780px; padding:14px; border-radius:8px; margin:auto;">
     <div class="noprint" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f0fdf4; padding:8px; border-radius:6px;">
@@ -397,6 +395,7 @@
     <button class="btn" style="background:#047857; width:100%; padding:10px; margin-top:10px;" onclick="document.getElementById('tabOrderModal').style.display='none'; saveAll(true);">সেভ করে বন্ধ করুন</button>
   </div>
 </div>
+
 <div id="memoModal" class="modal">
   <div id="memoBox" class="memo">
     <div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:8px;">
@@ -429,7 +428,6 @@
     </div>
   </div>
 </div>
-
 <div id="admitModal" class="modal" style="overflow-y:auto; align-items:flex-start; padding:15px;">
   <div class="admit-box" style="background:white; width:95%; max-width:780px; padding:14px; border-radius:8px; margin:auto;">
     <div class="noprint" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:12px; background:#f0fdf4; padding:10px; border-radius:6px;">
@@ -952,7 +950,6 @@ function loadStudentBioByRoll() {
     '</div>' +
     '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>';
 }
-
 function saveStudentBio() {
   if (!activeBioStudent) return;
   var s = activeBioStudent.student;
@@ -975,8 +972,9 @@ function saveStudentBio() {
     gaddr: document.getElementById('sb_gaddr').value.trim()
   };
   drawSt(); drawResultAll(); saveAll(true);
-  alert("শিক্ষার্থীর বায়োডাটা ও রোল নং গ্রুপ সেভ হয়েছে!");
+  alert("শিক্ষার্থীর বায়োডাটা ও রক্তের গ্রুপ সেভ হয়েছে!");
 }
+
 function openStaffBio(type, idx) {
   var list = type === 'tc' ? db.tc : db.emp;
   var item = list[idx];
@@ -1319,83 +1317,6 @@ function saveCustomHead(key, htmlVal) {
   if (!db.customHeads) db.customHeads = {};
   db.customHeads[key] = htmlVal;
 }
-
-function drawMasterTable() {
-  var c = document.getElementById('resCls').value;
-  var exSel = document.getElementById('resExam');
-  var exKey = exSel.value;
-  var exTitle = exSel.options[exSel.selectedIndex] ? exSel.options[exSel.selectedIndex].text : '';
-  var dept = (db.depts && db.depts[c] && db.depts[c].trim()) ? ' <br>(' + db.depts[c].trim() + ')' : '';
-  var yr = db.yearName ? ' - ' + db.yearName : '';
-  var q = (document.getElementById('resSearch').value || '').toLowerCase();
-function getGradeInfo(pct) {
-  if (pct >= 80) return {g: "A+", p: 5.00};
-  if (pct >= 70) return {g: "A", p: 4.00};
-  if (pct >= 60) return {g: "A-", p: 3.50};
-  if (pct >= 50) return {g: "B", p: 3.00};
-  if (pct >= 40) return {g: "C", p: 2.00};
-  if (pct >= 33) return {g: "D", p: 1.00};
-  return {g: "F", p: 0.00};
-}
-
-function calcClassResults(c, exKey) {
-  var subs = getClassSubjects(c);
-  var students = db.st[c] || new Array();
-  var results = students.map(function(s) {
-    if (!s.marks) s.marks = {};
-    if (!s.marks[exKey]) s.marks[exKey] = {};
-    var obt = 0, fullTot = 0, gpSum = 0, failed = false, entered = false;
-    subs.forEach(function(sub) {
-      var m = Number(s.marks[exKey][sub.name] || 0);
-      if (s.marks[exKey][sub.name] !== undefined && s.marks[exKey][sub.name] !== "") entered = true;
-      var f = Number(sub.full || 100);
-      var pct = f > 0 ? (m / f) * 100 : 0;
-      var gi = getGradeInfo(pct);
-      if (gi.g === 'F') failed = true;
-      obt += m; fullTot += f; gpSum += gi.p;
-    });
-    var gpa = (subs.length > 0 && !failed) ? (gpSum / subs.length).toFixed(2) : "0.00";
-    var avgPct = fullTot > 0 ? (obt / fullTot) * 100 : 0;
-    var finalGrade = failed ? 'F' : getGradeInfo(avgPct).g;
-    return { student: s, obt: obt, fullTot: fullTot, gpa: gpa, grade: finalGrade, failed: failed, entered: entered, merit: "-" };
-  });
-
-  var ranked = results.filter(function(r) { return !r.failed && r.entered; }).sort(function(a, b) { return b.obt - a.obt; });
-  ranked.forEach(function(r, idx) { r.merit = (idx + 1) + "ম"; });
-  return results;
-}
-
-function resSubTab(mode, el) {
-  document.querySelectorAll('.sub-tab').forEach(function(b) { b.classList.remove('active'); });
-  if (el) el.classList.add('active');
-  document.getElementById('resViewMaster').style.display = mode === 'master' ? 'block' : 'none';
-  document.getElementById('resViewTranscript').style.display = mode === 'transcript' ? 'block' : 'none';
-  document.getElementById('resViewCombo').style.display = mode === 'combo' ? 'block' : 'none';
-  drawResultAll();
-}
-
-function drawResultAll() {
-  var c = document.getElementById('resCls').value;
-  if (!c || !db.st[c]) return;
-  new Array('tsStudent', 'coStudent').forEach(function(id) {
-    var sel = document.getElementById(id), cur = sel.value;
-    sel.innerHTML = '';
-    db.st[c].forEach(function(s) {
-      var op = document.createElement('option'); op.value = s.r; op.innerText = "রোল " + s.r + " - " + s.n;
-      if (String(s.r) === String(cur)) op.selected = true;
-      sel.appendChild(op);
-    });
-  });
-  drawMasterTable();
-  drawTranscript();
-  drawComboCard();
-}
-
-function saveCustomHead(key, htmlVal) {
-  if (!db.customHeads) db.customHeads = {};
-  db.customHeads[key] = htmlVal;
-}
-
 function drawMasterTable() {
   var c = document.getElementById('resCls').value;
   var exSel = document.getElementById('resExam');
@@ -1514,7 +1435,6 @@ function drawTranscript() {
     '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
     '</div>';
 }
-
 function drawComboCard() {
   var c = document.getElementById('resCls').value;
   var dept = (db.depts && db.depts[c] && db.depts[c].trim()) ? ' (' + db.depts[c].trim() + ')' : '';
@@ -1584,7 +1504,7 @@ function drawComboCard() {
     '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
     '</div>';
 }
- function addRoutineRow() {
+function addRoutineRow() {
   var c = document.getElementById('rutCls').value;
   var exKey = document.getElementById('rutExam').value;
   var dt = document.getElementById('rtDate').value.trim();
@@ -1645,7 +1565,6 @@ function drawRoutine() {
     tr.appendChild(td); tbl.appendChild(tr);
   });
 }
-
 function addNotice() {
   var dt = document.getElementById('ntDate').value.trim() || new Date().toLocaleDateString('bn-BD');
   var title = document.getElementById('ntTitle').value.trim();
@@ -1770,7 +1689,6 @@ function drawTc() {
 
 function addTc() { db.tc.push({ n: 'নতুন শিক্ষক/শিক্ষিকা', r: 'শিক্ষক', p: '01800000000', b: 8000, m: z(12), ex: z(5), bio: {} }); drawTc(); }
 function delTc(idx) { if (confirm("মুছে ফেলবেন?")) { db.tc.splice(idx, 1); drawTc(); saveAll(true); } }
-
 function empCalc(x) {
   if (!x.m) x.m = z(12);
   if (!x.ex) x.ex = z(2);
@@ -1890,7 +1808,6 @@ function numToBnWords(n) {
   if (n > 0) res += w[n] + " ";
   return res.trim() + " টাকা মাত্র";
 }
-
 function memo(n, c, r, p, tot, paid, due, items, isSt) {
   if (!rootDB.memoCnt) rootDB.memoCnt = 1;
   document.getElementById('mmid').innerText = rootDB.memoCnt++;
@@ -1936,11 +1853,11 @@ function drawAdmit() {
     box.appendChild(page);
   }
 }
-
 function toggleIdClsBox() {
   var m = document.getElementById('idMode').value;
   document.getElementById('idClsWrap').style.display = m === 'student' ? 'inline-block' : 'none';
 }
+
 function openIdCard(mode) {
   document.getElementById('idMode').value = mode || 'student';
   toggleIdClsBox();
@@ -2072,6 +1989,7 @@ function sharePDF(elementId, fileName) {
     else { var a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = fileName + '.pdf'; a.click(); alert("PDF ডাউনলোড হয়েছে!"); }
   });
 }
+
 function wa(n, c, r, p, tot, paid, due, items, isSt) {
   var cleanP = p.replace(/[^0-9]/g, ''); if (cleanP.length === 11) cleanP = '88' + cleanP;
   var msg = rootDB.name + "\n" + (isSt ? "বেতন রসিদ" : "বেতন স্লিপ") + "\nনাম: " + n + " (" + c + ")\nজমা: ৳ " + paid + "\nবকেয়া: ৳ " + due;
@@ -2121,11 +2039,14 @@ function makePrintTextsEditable() {
   if (!rootDB.customTexts) rootDB.customTexts = {};
   var printContainers = '#masterPrintBox, #tsPrintBox, #cbPrintBox, #rutPrintBox, #memoBox, #admitArea, #idCardArea, #repBox, #ntPrintBox, #stBioContent, #staffBioPrintBox';
   var boxes = document.querySelectorAll(printContainers);
+  var tagList = new Array('h1', 'h2', 'h3', 'h4', 'p', 'small', 'b', 'span', 'div', 'th', 'td').join(', ');
+  var skipList = new Array('input', 'select', 'textarea', 'button', 'table', 'h1', 'h2', 'h3', 'h4', 'p', 'div').join(', ');
+
   boxes.forEach(function(box) {
-    var els = box.querySelectorAll('h1, h2, h3, h4, p, small, b, span, div, th, td');
+    var els = box.querySelectorAll(tagList);
     els.forEach(function(el) {
       if (el.closest('.noprint')) return;
-      if (el.querySelector('input, select, textarea, button, table, h1, h2, h3, h4, p, div')) return;
+      if (el.querySelector(skipList)) return;
       var txt = (el.innerText || '').trim();
       if (!txt) return;
       var key = getEditKey(el);
@@ -2178,7 +2099,10 @@ function attachExamRenameButtons() {
         saveAll(true);
       }
     };
-    function refreshPrintEditables() {
+    sel.parentNode.insertBefore(btn, sel.nextSibling);
+  });
+}
+function refreshPrintEditables() {
   attachExamRenameButtons();
   makePrintTextsEditable();
 }
@@ -2200,6 +2124,7 @@ document.addEventListener('change', function() {
 });
 
 setTimeout(refreshPrintEditables, 500);
+
 (function () {
   var st = document.createElement('style');
   st.innerHTML = '@media print {' +
@@ -2209,6 +2134,7 @@ setTimeout(refreshPrintEditables, 500);
     '}';
   document.head.appendChild(st);
 })();
+
 function clearPrintClasses() {
   document.querySelectorAll('.printing-now, .print-ancestor').forEach(function(el) {
     el.classList.remove('printing-now');
