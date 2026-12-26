@@ -1271,8 +1271,111 @@ function drawSt() {
   t.appendChild(tr);
 
   db.st[c].forEach(function(s) {
+function stCalc(s, c, targetDb) {
+  var ref = targetDb || db;
+  var f = (ref.fees && ref.fees[c]) ? ref.fees[c] : { n: 0, a: 0, e: 0 };
+  var billed = 0, items = new Array();
+  var cols = getStColNames();
+
+  (s.m || new Array()).forEach(function(v, j) {
+    var val = Number(v || 0);
+    if (val > 0) {
+      billed += val;
+      items.push("• " + cols[j + 4] + " বেতন: ৳ " + val.toLocaleString('bn-BD'));
+    }
+  });
+
+  for (var k = 0; k < 3; k++) {
+    var val = Number((s.e && s.e[k]) || 0);
+    if (val > 0) {
+      billed += val;
+      items.push("• " + cols[k + 16] + ": ৳ " + val.toLocaleString('bn-BD'));
+    }
+  }
+
+  var admBilled = Number((s.e && s.e[3]) || 0);
+  if (admBilled > 0) {
+    billed += admBilled;
+    items.push("• " + cols[19] + ": ৳ " + admBilled.toLocaleString('bn-BD'));
+  }
+
+  var prevDue = Number(s.d || 0);
+  var totalPayable = billed + prevDue;
+  var paid = Number(s.paid || 0);
+  var due = Math.max(0, totalPayable - paid);
+
+  return { tot: totalPayable, paid: paid, due: due, items: items };
+}
+
+function mkCell(txt, isBold, clr) {
+  var td = document.createElement('td');
+  if (isBold) td.style.fontWeight = 'bold';
+  if (clr) td.style.color = clr;
+  td.innerText = txt;
+  return td;
+}
+
+function mkInp(type, val, cls, clr, fn) {
+  var td = document.createElement('td');
+  var inp = document.createElement('input');
+  inp.type = type;
+  inp.value = val;
+  inp.className = cls;
+  inp.style.color = clr;
+  inp.onchange = function() { fn(this.value); };
+  td.appendChild(inp);
+  return td;
+}
+
+function mkBtn(txt, bg, fn) {
+  var b = document.createElement('button');
+  b.className = 'btn';
+  b.style.background = bg;
+  b.innerText = txt;
+  b.onclick = fn;
+  return b;
+}
+
+function drawSt() {
+  var c = document.getElementById('cls').value;
+  if (!c || !db.st[c]) return;
+  var q = document.getElementById('srch').value.toLowerCase();
+  if (!db.fees[c]) db.fees[c] = { n: 0, a: 0, e: 0 };
+
+  document.getElementById('clsDept').value = (db.depts && db.depts[c]) || '';
+  document.getElementById('fMon').value = Number(db.fees[c].n || 0);
+  document.getElementById('fAdm').value = Number(db.fees[c].a || 0);
+  document.getElementById('fExm').value = Number(db.fees[c].e || 0);
+
+  var t = document.getElementById('t1');
+  t.innerHTML = '';
+  var h = getStColNames();
+  var tr = document.createElement('tr');
+
+  h.forEach(function(x, idx) {
+    var th = document.createElement('th');
+    th.innerText = x;
+    if (idx >= 4 && idx <= 19) {
+      th.contentEditable = "true";
+      th.title = "ক্লিক করে নাম পরিবর্তন করুন";
+      th.onblur = function() {
+        var newTxt = this.innerText.trim();
+        if (newTxt) {
+          saveCustomHead('st_h_' + idx, newTxt);
+          saveAll(true);
+        } else {
+          this.innerText = x;
+        }
+      };
+    }
+    tr.appendChild(th);
+  });
+  t.appendChild(tr);
+
+  db.st[c].forEach(function(s) {
     if (!s.m) s.m = z(12);
     if (!s.e) s.e = z(4);
+    if (s.paid === undefined) s.paid = 0;
     if (q && String(s.r).indexOf(q) === -1 && s.n.toLowerCase().indexOf(q) === -1) return;
 
     var r = document.createElement('tr');
@@ -1291,7 +1394,7 @@ function drawSt() {
     });
 
     r.appendChild(mkCell(res.tot, true));
-    r.appendChild(mkCell(res.paid, true, 'green'));
+    r.appendChild(mkInp('number', Number(s.paid || 0), '', 'green', function(val) { s.paid = Number(val); drawSt(); }));
     r.appendChild(mkInp('number', Number(s.d || 0), '', '#b45309', function(val) { s.d = Number(val); drawSt(); }));
     r.appendChild(mkCell(res.due, true, 'red'));
 
@@ -1305,6 +1408,7 @@ function drawSt() {
   });
   sun();
 }
+
 
 function addSt() { var c = document.getElementById('cls').value; var r = db.st[c].length + 1; db.st[c].push({r: r, n: 'নতুন ছাত্র', f: '', p: '01700000000', m: z(12), e: z(4), d: 0, marks: {}, bio: {}}); drawSt(); }
 function delSt(c, roll) {
@@ -1883,18 +1987,25 @@ function numToBnWords(n) {
   return res.trim() + " টাকা মাত্র";
 }
 function memo(n, c, r, p, tot, paid, due, items, isSt) {
+  var modal = document.getElementById('memoModal');
+  if (!modal) { alert("রসিদ বক্স লোড হয়নি! পেজটি রিফ্রেশ করুন।"); return; }
   if (!rootDB.memoCnt) rootDB.memoCnt = 1;
-  document.getElementById('mmid').innerText = rootDB.memoCnt++;
-  document.getElementById('mm1').innerText = rootDB.name; document.getElementById('mm2').innerText = rootDB.addr;
-  document.getElementById('mm3').innerText = new Date().toLocaleDateString('bn-BD');
-  document.getElementById('mm4').innerText = r; document.getElementById('mm5').innerText = n;
-  document.getElementById('mm6').innerText = c; document.getElementById('mm7').innerText = p;
-  document.getElementById('mmList').innerHTML = items.length > 0 ? items.join("<br>") : "কোনো টাকা এন্ট্রি করা হয়নি";
-  document.getElementById('mm8').innerText = '৳ ' + tot.toLocaleString('bn-BD');
-  document.getElementById('mm9').innerText = '৳ ' + paid.toLocaleString('bn-BD');
-  document.getElementById('mm10').innerText = '৳ ' + due.toLocaleString('bn-BD');
-  document.getElementById('mmWords').innerText = numToBnWords(paid);
-  document.getElementById('memoModal').style.display = 'flex';
+  var setTxt = function(id, val) { var el = document.getElementById(id); if (el) el.innerText = val; };
+  setTxt('mmid', rootDB.memoCnt++);
+  setTxt('mm1', rootDB.name || '');
+  setTxt('mm2', rootDB.addr || '');
+  setTxt('mm3', new Date().toLocaleDateString('bn-BD'));
+  setTxt('mm4', isSt ? c : r);
+  setTxt('mm5', n);
+  setTxt('mm6', isSt ? r : c);
+  setTxt('mm7', p || '-');
+  var listEl = document.getElementById('mmList');
+  if (listEl) listEl.innerHTML = (items && items.length > 0) ? items.join("<br>") : "কোনো টাকা এন্ট্রি করা হয়নি";
+  setTxt('mm8', '৳ ' + Number(tot || 0).toLocaleString('bn-BD'));
+  setTxt('mm9', '৳ ' + Number(paid || 0).toLocaleString('bn-BD'));
+  setTxt('mm10', '৳ ' + Number(due || 0).toLocaleString('bn-BD'));
+  setTxt('mmWords', typeof numToBnWords === 'function' ? numToBnWords(paid) : '');
+  modal.style.display = 'flex';
 }
 
 function openAdmit() {
