@@ -1409,7 +1409,6 @@ function drawSt() {
   sun();
 }
 
-
 function addSt() { var c = document.getElementById('cls').value; var r = db.st[c].length + 1; db.st[c].push({r: r, n: 'নতুন ছাত্র', f: '', p: '01700000000', m: z(12), e: z(4), d: 0, marks: {}, bio: {}}); drawSt(); }
 function delSt(c, roll) {
   if (confirm("আপনি কি রোল " + roll + "-এর ছাত্রকে মুছে ফেলতে চান?")) {
