@@ -783,21 +783,26 @@ auth.onAuthStateChanged(function(user) {
 });
 function generateLicenseCode() {
   if (!currentUser || currentUser.email.toLowerCase() !== ADMIN_EMAIL) return;
-  var clientNote = prompt("যিনি নতুন অ্যাকাউন্ট খুলবেন তাঁর নাম বা মাদ্রাসার নাম লিখুন:", "নতুন মাদ্রাসা");
-  if (clientNote === null) return;
-  var rand = Math.floor(1000 + Math.random() * 9000);
-  var code = "MADRASA-" + rand;
-  dbRef.ref('license_codes/' + code).set({
-    used: false,
-    note: clientNote.trim(),
-    createdAt: new Date().toLocaleString('bn-BD')
-  }).then(function() {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code);
-    var subject = "নতুন মাদ্রাসা অ্যাকাউন্ট অনুমোদন পাসওয়ার্ড: " + code;
-    var body = "আসসালামু আলাইকুম,\n\nনতুন মাদ্রাসা ম্যানেজমেন্ট অ্যাকাউন্ট খোলার ওয়ান-টাইম অনুমোদন পাসওয়ার্ড:\nপাসওয়ার্ড: " + code + "\nগ্রাহক: " + clientNote + "\n\n(এই পাসওয়ার্ডটি মাত্র একবার ব্যবহার করা যাবে)\n- Muhammad Jarirul Haque (01776-755579)";
-    alert("নতুন অনুমোদন পাসওয়ার্ড তৈরি ও কপি হয়েছে:\n\n" + code + "\n\nএখন এটি আপনার ইমেইলে (" + ADMIN_EMAIL + ") সংরক্ষণের জন্য মেইল অ্যাপ ওপেন হচ্ছে");
-    window.open("mailto:" + ADMIN_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body));
-  }).catch(function(err) { alert("কোড তৈরি করা যায়নি: " + err.message); });
+  dbRef.ref('license_codes').once('value').then(function(snap) {
+    var allCodes = snap.val() || {}, keys = Object.keys(allCodes);
+    var history = "📋 ইতিপূর্বে তৈরি করা লাইসেন্স কোডসমূহ:\n";
+    if (keys.length === 0) history += "(এখনো কোনো কোড তৈরি করা হয়নি)\n";
+    keys.slice(-8).forEach(function(k) {
+      var item = allCodes[k];
+      history += "• " + k + " — " + (item.used ? "✅ ব্যবহৃত (" + (item.usedBy || '') + ")" : "🟢 সচল (" + (item.note || '') + ")") + "\n";
+    });
+    var clientNote = prompt(history + "\nনতুন লাইসেন্স কোড তৈরি করতে গ্রাহকের নাম লিখুন (বা বাতিল করতে Cancel দিন):", "নতুন মাদ্রাসা");
+    if (clientNote === null) return;
+    var rand = Math.floor(1000 + Math.random() * 9000);
+    var code = "MADRASA-" + rand;
+    dbRef.ref('license_codes/' + code).set({
+      used: false,
+      note: clientNote.trim(),
+      createdAt: new Date().toLocaleString('bn-BD')
+    }).then(function() {
+      prompt("✅ নতুন লাইসেন্স কোড তৈরি হয়েছে! নিচের বক্স থেকে কোডটি কপি করুন:", code);
+    }).catch(function(err) { alert("⚠️ এরর: " + err.message); });
+  }).catch(function(err) { alert("⚠️ ডাটাবেস এরর: " + err.message); });
 }
 document.getElementById('btnLogin').onclick = function() {
   var email = document.getElementById('uEmail').value.trim(), pass = document.getElementById('uPass').value, rem = document.getElementById('remMe').checked, msg = document.getElementById('authMsg');
