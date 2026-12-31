@@ -2252,5 +2252,59 @@ if ('serviceWorker' in navigator) {
   document.body.appendChild(s);
 })();
 </script>
+
+<script>
+window.generateLicenseCode = function() {
+  var old = document.getElementById('licAdminModal');
+  if (old) old.remove();
+  var modal = document.createElement('div');
+  modal.id = 'licAdminModal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);display:flex;justify-content:center;align-items:center;z-index:99999;padding:15px;';
+  modal.innerHTML = '<div style="background:white;width:100%;max-width:420px;padding:16px;border-radius:10px;border:3px solid #d97706;font-family:sans-serif;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d97706;padding-bottom:6px;margin-bottom:10px;">' +
+    '<h3 style="margin:0;color:#b45309;">🔑 লাইসেন্স কোড ম্যানেজার</h3>' +
+    '<button type="button" style="background:#dc2626;color:white;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;" onclick="document.getElementById(\'licAdminModal\').remove()">বন্ধ</button></div>' +
+    '<div style="background:#fffbeb;border:1px solid #fde68a;padding:10px;border-radius:6px;margin-bottom:10px;">' +
+    '<label style="font-size:12px;font-weight:bold;color:#92400e;display:block;margin-bottom:4px;">গ্রাহক বা মাদ্রাসার নাম লিখুন:</label>' +
+    '<div style="display:flex;gap:6px;"><input type="text" id="newLicNote" placeholder="যেমন: দারুল উলুম মাদ্রাসা" style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:5px;">' +
+    '<button type="button" style="background:#d97706;color:white;border:none;padding:8px 12px;border-radius:5px;font-weight:bold;" onclick="window.makeLicNow()">+ কোড তৈরি</button></div>' +
+    '<div id="newLicResult" style="display:none;margin-top:10px;background:white;border:2px dashed #047857;padding:10px;border-radius:6px;text-align:center;"></div></div>' +
+    '<b style="font-size:12.5px;color:#0f766e;">📋 তৈরি করা সব কোডের তালিকা:</b>' +
+    '<div id="licHistoryBox" style="max-height:200px;overflow-y:auto;margin-top:6px;font-size:12px;">লোড হচ্ছে...</div></div>';
+  document.body.appendChild(modal);
+  window.loadLicList();
+};
+
+window.makeLicNow = function() {
+  var note = (document.getElementById('newLicNote').value || '').trim() || 'নতুন মাদ্রাসা';
+  var code = 'MADRASA-' + Math.floor(1000 + Math.random() * 9000);
+  firebase.database().ref('license_codes/' + code).set({
+    used: false, note: note, createdAt: new Date().toLocaleDateString('bn-BD')
+  }).then(function() {
+    document.getElementById('newLicNote').value = '';
+    var r = document.getElementById('newLicResult');
+    r.style.display = 'block';
+    r.innerHTML = '<small style="color:#047857;font-weight:bold;">✅ নতুন লাইসেন্স কোড তৈরি হয়েছে:</small><br>' +
+      '<b style="font-size:20px;color:#0f766e;letter-spacing:1px;display:inline-block;margin:6px 0;">' + code + '</b><br>' +
+      '<button type="button" style="background:#047857;color:white;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;margin:2px;" onclick="prompt(\'কোডটি কপি করুন:\',\'' + code + '\')">📋 কপি</button>' +
+      '<button type="button" style="background:#0284c7;color:white;border:none;padding:6px 12px;border-radius:5px;font-weight:bold;margin:2px;" onclick="window.open(\'mailto:\' + ADMIN_EMAIL + \'?subject=\' + encodeURIComponent(\'লাইসেন্স কোড: \' + code) + \'&body=\' + encodeURIComponent(\'কোড: \' + code + \'\\nগ্রাহক: \' + note))">📧 জিমেইলে সেভ</button>';
+    window.loadLicList();
+  }).catch(function(e) { alert('এরর: ' + e.message); });
+};
+
+window.loadLicList = function() {
+  var box = document.getElementById('licHistoryBox');
+  firebase.database().ref('license_codes').once('value').then(function(snap) {
+    var all = snap.val() || {}, keys = Object.keys(all).reverse();
+    if (!keys.length) { box.innerHTML = '<p style="color:#64748b;">এখনো কোনো কোড তৈরি হয়নি।</p>'; return; }
+    box.innerHTML = keys.map(function(k) {
+      var it = all[k];
+      return '<div style="border:1px solid #cbd5e1;padding:6px;border-radius:5px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<div><b>' + k + '</b> ' + (it.used ? '<span style="color:red;">[ব্যবহৃত]</span>' : '<span style="color:green;">[সচল]</span>') + '<br><small>' + (it.note || '') + '</small></div>' +
+        (!it.used ? '<button type="button" style="background:#0284c7;color:white;border:none;padding:4px 8px;border-radius:4px;" onclick="prompt(\'কোড কপি:\',\'' + k + '\')">কপি</button>' : '') + '</div>';
+    }).join('');
+  });
+};
+</script>
 </body>
 </html>
