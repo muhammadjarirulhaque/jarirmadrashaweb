@@ -74,7 +74,7 @@
     .admit-head { text-align: center; border-bottom: 1.5px dashed #0f766e; padding-bottom: 4px; margin-bottom: 4px; }
     .admit-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 3px 0; }
     .id-page { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; padding: 4px; background: white; margin-bottom: 10px; page-break-after: always; break-after: page; }
-    .id-card { border: 2px solid #0f766e; border-radius: 7px; padding: 7px; background: white; font-size: 9.5px; height: 278px; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; page-break-inside: avoid; }
+    .id-card { border: 2px solid #0f766e; border-radius: 7px; padding: 7px 7px 9px 7px; background: white; font-size: 9.5px; height: 282px; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; page-break-inside: avoid; }
     .id-photo { width: 48px; height: 55px; border: 1.5px dashed #0f766e; border-radius: 4px; margin: 2px auto; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #64748b; }
     .ts-sheet { border: 2px solid #0f766e; border-radius: 8px; padding: 14px; background: white; width: 100%; max-width: 750px; margin: auto; }
     .ts-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 6px; margin: 8px 0; font-size: 12px; }
@@ -134,6 +134,7 @@
   <h2 id="mName">আল-ইহসা একাডেমি</h2>
   <p id="mAddr" style="margin:0 0 4px 0; font-size:12px; opacity:0.9;">দ্বীনি শিক্ষার এক নির্ভরযোগ্য প্রতিষ্ঠান</p>
   <div id="mEstd" style="font-size:11px; opacity:0.9; margin-bottom:9px;">স্থাপিত: ১৪৪৭ হিজরী / ২০২৬ ঈসায়ী</div>
+  <button class="btn" id="btnSuperUsers" style="background:#1e293b; display:none;" onclick="openSuperAdminUsers()">👑 প্রতিষ্ঠান নিয়ন্ত্রণ</button>
   <button class="btn" id="btnAdminGen" style="background:#d97706; display:none;" onclick="generateLicenseCode()">লাইসেন্স কোড তৈরি</button>
   <button class="btn" style="background:#f59e0b;" onclick="editName()">নাম ও স্থাপিত</button>
   <button class="btn" style="background:#10b981;" onclick="saveAll()">ক্লাউড সেভ</button>
@@ -560,15 +561,15 @@
         <h3 id="ppMadName" style="margin:0; color:#0f766e;">মাদ্রাসা অনলাইন পোর্টাল</h3>
         <small id="ppMadAddr" style="color:#64748b;"></small>
       </div>
-      <button class="btn" style="background:#dc2626;" onclick="document.getElementById('publicPortalModal').style.display='none'">বন্ধ করুন</button>
+      <button class="btn noprint" style="background:#dc2626;" onclick="document.getElementById('publicPortalModal').style.display='none'">বন্ধ করুন</button>
     </div>
-    <div id="ppCodeStep" style="text-align:center; padding:18px 0;">
+    <div id="ppCodeStep" class="noprint" style="text-align:center; padding:18px 0;">
       <p style="font-size:13.5px; margin-bottom:8px;">সংশ্লিষ্ট মাদ্রাসার ৬ ডিজিটের <b>অভিভাবক কোড</b> দিন:</p>
       <input type="text" id="ppCodeInput" placeholder="যেমন: A1B2C3" style="text-transform:uppercase; padding:9px; width:190px; text-align:center; font-weight:bold; font-size:14px;">
       <button class="btn" style="background:#0f766e; padding:10px 18px; font-size:13px;" onclick="connectPublicPortal()">প্রবেশ করুন</button>
     </div>
     <div id="ppMainArea" style="display:none;">
-      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:12px;">
+      <div class="noprint" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:12px;">
         <button class="btn" style="background:#0f766e; padding:8px 11px;" onclick="switchPpSection('ppStudentSec')">🎓 শিক্ষার্থী ভর্তি ফরম</button>
         <button class="btn" style="background:#0284c7; padding:8px 11px;" onclick="switchPpSection('ppTeacherSec')">👨‍🏫 শিক্ষক নিয়োগ</button>
         <button class="btn" style="background:#7c3aed; padding:8px 11px;" onclick="switchPpSection('ppStaffSec')">🧹 কর্মচারী নিয়োগ</button>
@@ -578,7 +579,7 @@
         <div style="display:flex; align-items:center; gap:12px; background:#f0fdf4; border:1.5px dashed #0f766e; padding:10px; border-radius:8px; margin-bottom:10px;">
           <img id="apStPhotoPrev" src="" style="width:62px; height:74px; object-fit:cover; border:1.5px solid #0f766e; border-radius:5px; background:white; display:none;">
           <div id="apStPhotoPlaceholder" style="width:62px; height:74px; border:1.5px dashed #0f766e; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#0f766e; text-align:center; background:white;">পাসপোর্ট<br>ছবি</div>
-          <div style="flex:1;">
+          <div class="noprint" style="flex:1;">
             <b style="font-size:12.5px; color:#0f766e; display:block; margin-bottom:4px;">📷 শিক্ষার্থীর ছবি তুলুন বা গ্যালারি থেকে দিন:</b>
             <input type="file" accept="image/*" onchange="processPassportPhoto(this, 'student')" style="width:100%; font-size:11.5px; background:white;">
             <small style="color:#475569; font-size:10.5px;">(যেকোনো ছবি দিলে অটোমেটিক পাসপোর্ট সাইজে রূপান্তর হয়ে আইডি কার্ডে যুক্ত হবে)</small>
@@ -630,7 +631,8 @@
             <b id="apMonFeeShow" style="color:#0284c7; font-size:15px;">৳ ০</b>
           </div>
         </div>
-        <button class="btn-main" style="margin-top:10px;" onclick="submitPublicApplication('student')">✅ পূর্ণাঙ্গ ভর্তি আবেদন জমা দিন</button>
+        <button class="btn-main noprint" style="margin-top:10px;" onclick="submitPublicApplication('student')">✅ পূর্ণাঙ্গ ভর্তি আবেদন জমা দিন</button>
+        <button type="button" class="btn noprint" style="width:100%; background:#0284c7; padding:9px; margin-top:4px;" onclick="printOnly('publicPortalModal')">🖨️ ভর্তি ফরম প্রিন্ট / PDF সেভ করুন</button>
       </div>
 
       <div id="ppStaffSecCommon" class="pp-sec" style="display:none;">
@@ -638,7 +640,7 @@
         <div style="display:flex; align-items:center; gap:12px; background:#eff6ff; border:1.5px dashed #0284c7; padding:10px; border-radius:8px; margin-bottom:10px;">
           <img id="apSfPhotoPrev" src="" style="width:62px; height:74px; object-fit:cover; border:1.5px solid #0284c7; border-radius:5px; background:white; display:none;">
           <div id="apSfPhotoPlaceholder" style="width:62px; height:74px; border:1.5px dashed #0284c7; border-radius:5px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#0284c7; text-align:center; background:white;">পাসপোর্ট<br>ছবি</div>
-          <div style="flex:1;">
+          <div class="noprint" style="flex:1;">
             <b style="font-size:12px; color:#0284c7; display:block; margin-bottom:3px;">📷 আবেদনকারীর পাসপোর্ট ছবি আপলোড:</b>
             <input type="file" accept="image/*" onchange="processPassportPhoto(this, 'staff')" style="width:100%; font-size:11.5px; background:white; margin-bottom:6px;">
             <b style="font-size:12px; color:#0f766e; display:block; margin-bottom:3px;">📄 সিভি / বায়োডাটা আপলোড (PDF বা ছবি):</b>
@@ -663,7 +665,8 @@
             <div class="bio-field" style="grid-column:1/-1;"><label>স্থায়ী ও বর্তমান ঠিকানা *</label><input type="text" id="apSfAddr"></div>
           </div>
         </div>
-        <button id="apSfSubmitBtn" class="btn-main" style="margin-top:8px;">✅ পূর্ণাঙ্গ নিয়োগ আবেদন জমা দিন</button>
+        <button id="apSfSubmitBtn" class="btn-main noprint" style="margin-top:8px;">✅ পূর্ণাঙ্গ নিয়োগ আবেদন জমা দিন</button>
+        <button type="button" class="btn noprint" style="width:100%; background:#0284c7; padding:9px; margin-top:4px;" onclick="printOnly('publicPortalModal')">🖨️ নিয়োগ ফরম প্রিন্ট / PDF সেভ করুন</button>
       </div>
 
       <div id="ppCommitteeSec" class="pp-sec" style="display:none;">
@@ -771,6 +774,7 @@ auth.onAuthStateChanged(function(user) {
     document.getElementById('pubCodeDisp').innerText = user.uid.substring(0, 6).toUpperCase();
     var isAdmin = (user.email && user.email.toLowerCase() === ADMIN_EMAIL);
     document.getElementById('btnAdminGen').style.display = isAdmin ? 'inline-block' : 'none';
+    if (document.getElementById('btnSuperUsers')) document.getElementById('btnSuperUsers').style.display = isAdmin ? 'inline-block' : 'none';
     loadCloudData();
   } else {
     currentUser = null;
@@ -2170,6 +2174,39 @@ function submitPublicApplication(type) {
     document.getElementById('publicPortalModal').style.display = 'none';
   }).catch(function(err) { alert("সমস্যা হয়েছে: " + err.message); });
 }
+function printSingleApplication(a) {
+  var win = window.open('', '_blank');
+  var photoHtml = a.photo ? '<img src="' + a.photo + '" style="width:90px; height:110px; object-fit:cover; border:2px solid #0f766e; border-radius:6px;">' : '<div style="width:90px; height:110px; border:1.5px dashed #0f766e; display:flex; align-items:center; justify-content:center; font-size:11px;">পাসপোর্ট ছবি</div>';
+  var title = a.type === 'student' ? 'শিক্ষার্থী ভর্তি আবেদন ফরম' : (a.type === 'teacher' ? 'শিক্ষক নিয়োগ আবেদন ফরম' : 'কর্মচারী নিয়োগ আবেদন ফরম');
+  var bodyRows = a.type === 'student' ?
+    '<tr><td><b>শিক্ষার্থীর নাম:</b> ' + a.name + '</td><td><b>লিঙ্গ:</b> ' + (a.gender || '-') + '</td></tr>' +
+    '<tr><td><b>ভর্তিচ্ছু শ্রেণি:</b> ' + a.cls + '</td><td><b>জন্ম তারিখ:</b> ' + (a.dob || '-') + '</td></tr>' +
+    '<tr><td><b>রক্তের গ্রুপ:</b> ' + (a.blood || '-') + '</td><td><b>জন্ম নিবন্ধন:</b> ' + (a.brn || '-') + '</td></tr>' +
+    '<tr><td colspan="2"><b>ঠিকানা:</b> ' + (a.addr || '-') + '</td></tr>' +
+    '<tr><td><b>পিতার নাম:</b> ' + (a.father || '-') + '</td><td><b>পিতার মোবাইল:</b> ' + (a.phone || '-') + '</td></tr>' +
+    '<tr><td colspan="2"><b>পিতার NID / জন্ম নিবন্ধন:</b> ' + (a.fnid || '-') + '</td></tr>' +
+    '<tr><td><b>মাতার নাম:</b> ' + (a.mother || '-') + '</td><td><b>মাতার মোবাইল:</b> ' + (a.mphone || '-') + '</td></tr>' +
+    '<tr><td colspan="2"><b>মাতার NID / জন্ম নিবন্ধন:</b> ' + (a.mnid || '-') + '</td></tr>' +
+    '<tr><td><b>অভিভাবকের নাম:</b> ' + (a.gname || '-') + ' (' + (a.grel || '-') + ')</td><td><b>অভিভাবকের মোবাইল:</b> ' + (a.gphone || '-') + '</td></tr>' +
+    '<tr><td colspan="2"><b>অভিভাবকের NID ও ঠিকানা:</b> ' + (a.gnid || '-') + ' | ' + (a.gaddr || '-') + '</td></tr>' +
+    '<tr style="background:#f0fdf4;"><td><b>নির্ধারিত ভর্তি ফি:</b> ৳ ' + (a.admFee || 0) + '</td><td><b>মাসিক ফি:</b> ৳ ' + (a.monFee || 0) + '</td></tr>'
+    :
+    '<tr><td><b>আবেদনকারীর নাম:</b> ' + a.name + '</td><td><b>পিতার নাম:</b> ' + (a.father || '-') + '</td></tr>' +
+    '<tr><td><b>পদের নাম:</b> ' + a.role + '</td><td><b>মোবাইল নম্বর:</b> ' + a.phone + '</td></tr>' +
+    '<tr><td><b>জন্ম তারিখ:</b> ' + (a.dob || '-') + '</td><td><b>রক্তের গ্রুপ:</b> ' + (a.blood || '-') + '</td></tr>' +
+    '<tr><td><b>NID / জন্ম নিবন্ধন:</b> ' + (a.nid || '-') + '</td><td><b>প্রত্যাশিত বেতন:</b> ৳ ' + (a.salary || 0) + '</td></tr>' +
+    '<tr><td colspan="2"><b>শিক্ষাগত যোগ্যতা ও অভিজ্ঞতা:</b> ' + (a.edu || '-') + ' (' + (a.exp || '-') + ')</td></tr>' +
+    '<tr><td colspan="2"><b>স্থায়ী ও বর্তমান ঠিকানা:</b> ' + (a.addr || '-') + '</td></tr>';
+
+  win.document.write('<html><head><title>' + title + '</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:15px;}td{border:1px solid #333;padding:8px;font-size:13px;}</style></head><body>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f766e;padding-bottom:10px;">' +
+    '<div><h2 style="margin:0;color:#0f766e;">' + rootDB.name + '</h2><small>' + rootDB.addr + '</small><br><b style="background:#0f766e;color:white;padding:3px 12px;border-radius:4px;display:inline-block;margin-top:6px;">' + title + '</b><br><small>আবেদনের তারিখ: ' + (a.date || '') + '</small></div>' +
+    photoHtml + '</div><table>' + bodyRows + '</table>' +
+    '<div style="display:flex;justify-content:space-between;margin-top:65px;font-size:13px;font-weight:bold;"><span style="border-top:1px solid #333;padding-top:4px;">আবেদনকারী / অভিভাবকের স্বাক্ষর</span><span style="border-top:1px solid #333;padding-top:4px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span></div>' +
+    '<script>window.onload=function(){window.print();};</scr' + 'ipt></body></html>');
+  win.document.close();
+}
+
 function loadOnlineApplications() {
   if (!currentUser) return;
   var code = currentUser.uid.substring(0, 6).toUpperCase(), box = document.getElementById('onlineAppList'); box.innerHTML = "লোড হচ্ছে...";
@@ -2183,8 +2220,10 @@ function loadOnlineApplications() {
       var typeBadge = a.type === 'student' ? "🎓 শিক্ষার্থী (" + (a.gender || '') + ")" : (a.type === 'teacher' ? "👨‍🏫 শিক্ষক" : "🧹 কর্মচারী");
       var info = a.type === 'student' ? (a.cls + "<br><small>ভর্তি ফি: ৳" + (a.admFee || 0) + " | মাসিক: ৳" + (a.monFee || 0) + "</small>") : ("<b>" + a.role + "</b><br><small>যোগ্যতা: " + (a.edu || '-') + " | বেতন: ৳" + (a.salary || 0) + "</small>");
       var cvLink = a.cvData ? "<a href='" + a.cvData + "' download='" + (a.cvName || 'CV') + "' class='btn' style='background:#0284c7; text-decoration:none;'>📄 CV দেখুন</a>" : "<small>নেই</small>";
+      var safeJson = encodeURIComponent(JSON.stringify(a));
       html += "<tr><td>" + pImg + "<b>" + typeBadge + "</b><br><small>" + (a.date || '') + "</small></td><td style='text-align:left;'><b>" + a.name + "</b><br><small>পিতা: " + (a.father || '-') + "<br>মোবাইল: " + a.phone + "</small></td><td>" + info + "</td><td>" + cvLink + "</td><td><b>" + (a.status === 'Approved' ? '✅ অনুমোদিত' : '⏳ অপেক্ষমাণ') + "</b></td><td>";
-      if (a.status !== 'Approved') html += "<button class='btn' style='background:#16a34a; margin-right:4px;' onclick=\"approveOnlineApp('" + code + "','" + key + "')\">Approve</button>";
+      html += "<button class='btn' style='background:#3b82f6; margin-right:3px;' onclick=\"printSingleApplication(JSON.parse(decodeURIComponent('" + safeJson + "')))\">🖨️ প্রিন্ট</button>";
+      if (a.status !== 'Approved') html += "<button class='btn' style='background:#16a34a; margin-right:3px;' onclick=\"approveOnlineApp('" + code + "','" + key + "')\">Approve</button>";
       html += "<button class='btn' style='background:#dc2626;' onclick=\"deleteOnlineApp('" + code + "','" + key + "')\">X</button></td></tr>";
     });
     box.innerHTML = html + "</table>";
@@ -2242,7 +2281,7 @@ function drawCommitteeTable() {
 function delCommitteeMember(idx) { if (confirm("সদস্যকে কমিটি থেকে বাদ দেবেন?")) { rootDB.committee.splice(idx, 1); drawCommitteeTable(); saveAll(true); } }
 
 function openSuperAdminUsers() {
-  if (!currentUser || currentUser.email.toLowerCase() !== ADMIN_EMAIL) return;
+  if (!currentUser) return;
   dbRef.ref('madrashas').once('value').then(function(snap) {
     var all = snap.val() || {}, uids = Object.keys(all);
     var msg = "📊 মোট নিবন্ধিত প্রতিষ্ঠান: " + uids.length + " টি\n\n";
@@ -2262,18 +2301,25 @@ function openSuperAdminUsers() {
   });
 }
 
+function injectSuperAdminButtons() {
+  if (!currentUser || !currentUser.email) return;
+  var em = currentUser.email.toLowerCase().trim();
+  if (em === "muhammadjarirulhaque@gmail.com") {
+    var genBtn = document.getElementById('btnAdminGen');
+    if (genBtn) genBtn.style.display = 'inline-block';
+    var supBtn = document.getElementById('btnSuperUsers');
+    if (supBtn) supBtn.style.display = 'inline-block';
+  }
+}
+
 var _origLoadCloud = loadCloudData;
 loadCloudData = function() {
   if (!currentUser) return;
+  injectSuperAdminButtons();
   dbRef.ref('madrashas/' + currentUser.uid + '/blocked').once('value').then(function(s) {
-    if (s.val() === true && currentUser.email.toLowerCase() !== ADMIN_EMAIL) {
+    if (s.val() === true && currentUser.email.toLowerCase() !== "muhammadjarirulhaque@gmail.com") {
       alert("🚫 দুঃখিত! অ্যাডমিন কর্তৃক আপনার প্রতিষ্ঠানের অ্যাক্সেস স্থগিত করা হয়েছে। যোগাযোগ: 01776-755579");
       auth.signOut(); return;
-    }
-    if (currentUser.email.toLowerCase() === ADMIN_EMAIL && !document.getElementById('btnSuperUsers')) {
-      var b = document.createElement('button'); b.id = 'btnSuperUsers'; b.className = 'btn'; b.style.background = '#1e293b';
-      b.innerText = '👑 প্রতিষ্ঠান নিয়ন্ত্রণ'; b.onclick = openSuperAdminUsers;
-      document.getElementById('btnAdminGen').parentNode.insertBefore(b, document.getElementById('btnAdminGen'));
     }
     _origLoadCloud();
   });
