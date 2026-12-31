@@ -2306,5 +2306,64 @@ window.loadLicList = function() {
   });
 };
 </script>
+
+<script>
+window.backup = function() {
+  var old = document.getElementById('gdriveBackupModal');
+  if (old) old.remove();
+  var modal = document.createElement('div');
+  modal.id = 'gdriveBackupModal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:center;z-index:99999;padding:15px;';
+  modal.innerHTML = '<div style="background:#1e293b;color:white;width:100%;max-width:410px;padding:20px;border-radius:14px;border-top:5px solid #10b981;box-shadow:0 20px 25px rgba(0,0,0,0.4);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">' +
+    '<h3 style="margin:0;color:white;font-size:18px;">☁️ গুগল ড্রাইভ ব্যাকআপ</h3>' +
+    '<button type="button" style="background:#dc2626;color:white;border:none;padding:5px 12px;border-radius:6px;font-weight:bold;" onclick="document.getElementById(\'gdriveBackupModal\').remove()">বন্ধ</button></div>' +
+    '<p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">আপনার মাদ্রাসার সব শিক্ষাবর্ষের হিসাব, শিক্ষার্থী, শিক্ষক ও ফলাফলের ব্যাকআপ সরাসরি Google Drive-এ সেভ করে রাখুন:</p>' +
+    '<button type="button" style="width:100%;background:#059669;color:white;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-bottom:16px;" onclick="window.downloadAndOpenDrive()">📥 Google Drive-এ ব্যাকআপ সেভ করুন</button>' +
+    '<div style="border-top:1px solid #334155;padding-top:14px;">' +
+    '<label style="display:block;font-size:12.5px;color:#fbbf24;font-weight:bold;margin-bottom:8px;">📤 পুরোনো ব্যাকআপ ফাইল থেকে ডাটা ফিরিয়ে আনুন:</label>' +
+    '<input type="file" id="gdRestoreFile" accept=".json" style="width:100%;background:#0f172a;color:#e2e8f0;border:1px solid #475569;padding:8px;border-radius:6px;margin-bottom:10px;">' +
+    '<button type="button" style="width:100%;background:#d97706;color:white;border:none;padding:11px;border-radius:8px;font-size:13.5px;font-weight:bold;cursor:pointer;" onclick="window.restoreFromModal()">♻️ ফাইল থেকে রিস্টোর করুন</button></div></div>';
+  document.body.appendChild(modal);
+};
+
+window.downloadAndOpenDrive = function() {
+  rootDB.sessions[rootDB.activeSession] = db;
+  var jsonStr = JSON.stringify(rootDB);
+  var fname = 'Madrasa_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  var blob = new Blob([jsonStr], { type: 'application/json' });
+  var file = new File([blob], fname, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: rootDB.name + ' ব্যাকআপ' }).catch(function() {});
+  } else {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    a.click();
+    setTimeout(function() {
+      if (confirm('✅ ব্যাকআপ ফাইলটি ডাউনলোড হয়েছে! এখন কি ফাইলটি আপলোড করার জন্য Google Drive ওপেন করতে চান?')) {
+        window.open('https://google.com', '_blank');
+      }
+    }, 600);
+  }
+};
+
+window.restoreFromModal = function() {
+  var inp = document.getElementById('gdRestoreFile');
+  if (!inp || !inp.files || !inp.files[0]) { alert('প্রথমে একটি ব্যাকআপ (.json) ফাইল নির্বাচন করুন!'); return; }
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var parsed = JSON.parse(ev.target.result);
+      if (parsed.sessions) { rootDB = parsed; db = rootDB.sessions[rootDB.activeSession]; }
+      else { db = parsed; rootDB.sessions[rootDB.activeSession] = db; }
+      saveAll(true); start();
+      document.getElementById('gdriveBackupModal').remove();
+      alert('✅ ব্যাকআপ ফাইল থেকে সব তথ্য সফলভাবে রিস্টোর হয়েছে!');
+    } catch (e) { alert('⚠️ সঠিক ব্যাকআপ ফাইল নয়!'); }
+  };
+  r.readAsText(inp.files[0]);
+};
+</script>
 </body>
 </html>
