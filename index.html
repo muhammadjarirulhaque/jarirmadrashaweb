@@ -717,9 +717,9 @@ var dbRef = firebase.database();
 var currentUser = null, activeTabId = 'b0', activeStaffEdit = null, activeBioStudent = null;
 var mNames = new Array("জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর");
 var defaultTabs = new Array(
-  {id: 'b0', label: 'হোম'}, {id: 'b1', label: 'শিক্ষার্থী'}, {id: 'b4', label: 'ফলাফল ও মার্কশিট'},
-  {id: 'b5', label: 'পরীক্ষার রুটিন'}, {id: 'b6', label: 'নোটিশ বোর্ড'}, {id: 'b2', label: 'শিক্ষক'},
-  {id: 'b7', label: 'কর্মচারী'}, {id: 'b3', label: 'আয়-ব্যয়'},
+  {id: 'b0', label: 'হোম'}, {id: 'b1', label: 'শিক্ষার্থী'}, {id: 'b11', label: '📅 হাজিরা ও ছুটি'},
+  {id: 'b4', label: 'ফলাফল ও মার্কশিট'}, {id: 'b5', label: 'পরীক্ষার রুটিন'}, {id: 'b6', label: 'নোটিশ বোর্ড'},
+  {id: 'b2', label: 'শিক্ষক'}, {id: 'b7', label: 'কর্মচারী'}, {id: 'b3', label: 'আয়-ব্যয়'},
   {id: 'b8', label: 'অনলাইন আবেদন'}, {id: 'b9', label: 'কমিটি বোর্ড'}, {id: 'b10', label: 'প্রশ্নপত্র তৈরি'}
 );
 function z(n) { var a = new Array(); for (var i = 0; i < n; i++) a.push(0); return a; }
@@ -733,7 +733,7 @@ function createSessionBlock(yearName, openingBal) {
   return {
     yearName: yearName || "১৪৪৭-৪৮ হিজরী / ২০২৬ ঈসায়ী",
     openingBal: Number(openingBal || 0),
-    depts: {}, customHeads: {},
+    depts: {}, customHeads: {}, attendance: {}, leaves: new Array(),
     exams: new Array(
       {id: 'ex1', name: '১ম সাময়িক পরীক্ষা'},
       {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'},
@@ -850,6 +850,8 @@ function logoutUser() { if (confirm("আপনি কি লগআউট কর�
 function ensureSessionIntegrity(sObj) {
   if (!sObj.depts) sObj.depts = {};
   if (!sObj.customHeads) sObj.customHeads = {};
+  if (!sObj.attendance) sObj.attendance = {};
+  if (!sObj.leaves) sObj.leaves = new Array();
   if (!sObj.exams || sObj.exams.length === 0) sObj.exams = new Array({id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'});
   if (!sObj.fees) sObj.fees = {};
   if (!sObj.subjects) sObj.subjects = {};
@@ -882,7 +884,7 @@ function loadCloudData() {
         rootDB.activeSession = sid;
         rootDB.sessions[sid] = {
           yearName: data.sessionYear || "১৪৪৭-৪৮ হিজরী / ২০২৬ ঈসায়ী",
-          openingBal: 0, depts: data.depts || {}, customHeads: data.customHeads || {},
+          openingBal: 0, depts: data.depts || {}, customHeads: data.customHeads || {}, attendance: {}, leaves: new Array(),
           exams: data.exams || new Array({id: 'ex1', name: '১ম সাময়িক পরীক্ষা'}, {id: 'ex2', name: '২য় সাময়িক পরীক্ষা'}, {id: 'ex3', name: 'বার্ষিক পরীক্ষা'}),
           fees: data.fees || {}, subjects: data.subjects || {}, routines: data.routines || {},
           notices: data.notices || new Array(), questions: data.questions || new Array(),
@@ -1010,6 +1012,10 @@ function saveAll(silent) {
 function renderMainTabs() {
   var bar = document.getElementById('mainTabBar');
   var list = rootDB.tabOrder || defaultTabs;
+  if (!list.some(function(x) { return x.id === 'b11'; })) {
+    list.splice(2, 0, {id: 'b11', label: '📅 হাজিরা ও ছুটি'});
+    rootDB.tabOrder = list;
+  }
   bar.innerHTML = list.map(function(t) {
     return '<button class="tab ' + (activeTabId === t.id ? 'active' : '') + '" onclick="tab(\'' + t.id + '\')">' + t.label + '</button>';
   }).join('') + '<button class="tab" style="border-color:#64748b; color:#475569;" onclick="openTabOrderModal()">সাজান</button>';
@@ -1040,6 +1046,7 @@ function editName() {
 
 function tab(id) {
   activeTabId = id;
+  if (id === 'b11' && typeof initAttendancePanel === 'function') initAttendancePanel();
   document.querySelectorAll('.box').forEach(function(x) { x.classList.remove('active'); });
   document.getElementById(id).classList.add('active');
   renderMainTabs();
@@ -1050,6 +1057,7 @@ function tab(id) {
   if (id === 'b8') loadOnlineApplications();
   if (id === 'b9') drawCommitteeTable();
   if (id === 'b10') { livePreviewQp(); renderSavedQuestions(); }
+  if (id === 'b11' && typeof drawAttendanceSheet === 'function') drawAttendanceSheet();
 }
 
 function getBloodOptions(selVal) {
@@ -1210,7 +1218,7 @@ function delCls() {
 
 function syncAllClassDropdowns(sel) {
   var keys = Object.keys(db.st);
-  new Array('cls', 'resCls', 'rutCls').forEach(function(id) {
+  new Array('cls', 'resCls', 'rutCls', 'attCls').forEach(function(id) {
     var el = document.getElementById(id); if (!el) return;
     var cur = sel || el.value; el.innerHTML = '';
     keys.forEach(function(k) {
@@ -2280,16 +2288,99 @@ function drawCommitteeTable() {
 
 function delCommitteeMember(idx) { if (confirm("সদস্যকে কমিটি থেকে বাদ দেবেন?")) { rootDB.committee.splice(idx, 1); drawCommitteeTable(); saveAll(true); } }
 
+function initAttendancePanel() {
+  if (!document.getElementById('b11')) {
+    var box = document.createElement('div'); box.id = 'b11'; box.className = 'box';
+    var todayStr = new Date().toISOString().split('T')[0];
+    box.innerHTML = '<div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; background:#f0fdf4; padding:10px; border-radius:6px; margin-bottom:10px;">' +
+      '<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">' +
+      '<b>বিভাগ:</b> <select id="attType" onchange="toggleAttCls(); drawAttendanceSheet();" style="font-weight:bold; color:#0f766e;"><option value="student">🎓 শিক্ষার্থী</option><option value="teacher">👨‍🏫 শিক্ষক</option><option value="staff">🧹 কর্মচারী</option></select>' +
+      '<span id="attClsWrap"><b>শ্রেণি:</b> <select id="attCls" onchange="drawAttendanceSheet()" style="font-weight:bold; color:#0f766e;"></select></span>' +
+      '<b>তারিখ:</b> <input type="date" id="attDate" value="' + todayStr + '" onchange="drawAttendanceSheet()" style="font-weight:bold;">' +
+      '</div><div>' +
+      '<button class="btn" style="background:#10b981;" onclick="saveAll()">💾 হাজিরা সেভ</button>' +
+      '<button class="btn" style="background:#d97706;" onclick="addLeaveNote()">📝 ছুটি এন্ট্রি</button>' +
+      '<button class="btn" style="background:#3b82f6;" onclick="printSection(\'attPrintBox\')">🖨️ হাজিরা খাতা প্রিন্ট</button>' +
+      '</div></div>' +
+      '<div id="attPrintBox" style="background:white; padding:12px; border:2px solid #0f766e; border-radius:6px;">' +
+      '<div style="text-align:center; border-bottom:2px solid #0f766e; padding-bottom:6px; margin-bottom:8px;"><h3 id="attMadTitle" style="margin:0; color:#0f766e;"></h3><small id="attSubTitle" style="font-weight:bold; color:#047857;"></small></div>' +
+      '<div style="overflow-x:auto;"><table id="tAtt"></table></div>' +
+      '<div id="attLeaveSummary" style="margin-top:10px; font-size:12px;"></div>' +
+      '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div></div>';
+    document.getElementById('b10').parentNode.insertBefore(box, document.getElementById('b10').nextSibling);
+    syncAllClassDropdowns();
+  }
+}
+function toggleAttCls() {
+  var t = document.getElementById('attType');
+  if (t && document.getElementById('attClsWrap')) document.getElementById('attClsWrap').style.display = (t.value === 'student') ? 'inline-block' : 'none';
+}
+
+function setAttStatus(key, id, st) {
+  if (!db.attendance) db.attendance = {};
+  if (!db.attendance[key]) db.attendance[key] = {};
+  db.attendance[key][id] = st;
+  drawAttendanceSheet();
+}
+
+function addLeaveNote() {
+  var name = prompt("ছুটি গ্রহণকারীর নাম ও পদবি/শ্রেণি লিখুন:"); if (!name) return;
+  var days = prompt("কয়দিনের ছুটি ও তারিখ (যেমন: ৩ দিন, ১০-১২ জানুয়ারি):"); if (!days) return;
+  var reason = prompt("ছুটির কারণ (যেমন: অসুস্থতা / পারিবারিক প্রয়োজন):", "অসুস্থতাজনিত ছুটি");
+  if (!db.leaves) db.leaves = [];
+  db.leaves.unshift({ name: name, days: days, reason: reason || "-", date: new Date().toLocaleDateString('bn-BD') });
+  drawAttendanceSheet(); saveAll(true);
+}
+function drawAttendanceSheet() {
+  initAttendancePanel();
+  var type = document.getElementById('attType').value, dt = document.getElementById('attDate').value;
+  var cls = document.getElementById('attCls').value, monthPrefix = dt.substring(0, 7);
+  var groupKey = type === 'student' ? ('st_' + cls + '_' + dt) : (type + '_' + dt);
+  if (!db.attendance) db.attendance = {};
+  if (!db.attendance[groupKey]) db.attendance[groupKey] = {};
+  document.getElementById('attMadTitle').innerText = rootDB.name;
+  document.getElementById('attSubTitle').innerText = (type === 'student' ? ('শ্রেণি: ' + cls) : (type === 'teacher' ? 'শিক্ষকবৃন্দের হাজিরা খাতা' : 'কর্মচারীদের হাজিরা খাতা')) + ' | তারিখ: ' + dt;
+  var list = type === 'student' ? (db.st[cls] || []).map(function(s) { return { id: 'r_' + s.r, code: s.r, name: s.n, sub: s.f || '-', phone: s.p || '' }; }) :
+             (type === 'teacher' ? (db.tc || []) : (db.emp || [])).map(function(x, i) { return { id: 'i_' + i, code: i + 1, name: x.n, sub: x.r, phone: x.p || '' }; });
+  var tbl = document.getElementById('tAtt');
+  tbl.innerHTML = '<tr><th>রোল/নং</th><th>নাম</th><th>পিতা / পদবি</th><th>আজকের হাজিরা (ক্লিক করুন)</th><th>চলতি মাসে উপস্থিত / ছুটি / অনুপস্থিত</th><th class="noprint">বার্তা</th></tr>';
+  list.forEach(function(item) {
+    var curSt = db.attendance[groupKey][item.id] || 'P';
+    var pCnt = 0, aCnt = 0, lCnt = 0, lvCnt = 0;
+    Object.keys(db.attendance).forEach(function(k) {
+      if (k.indexOf(monthPrefix) !== -1 && k.indexOf(type === 'student' ? ('st_' + cls + '_') : (type + '_')) === 0) {
+        var st = db.attendance[k][item.id];
+        if (st === 'P') pCnt++; else if (st === 'A') aCnt++; else if (st === 'L') lCnt++; else if (st === 'SL' || st === 'CL') lvCnt++;
+      }
+    });
+    var btnHtml = ['P', 'A', 'L', 'SL', 'CL'].map(function(code) {
+      var lbl = {P: '✅ উপস্থিত', A: '❌ অনুপস্থিত', L: '⏰ দেরি', SL: '🩺 অসুস্থ ছুটি', CL: '🌴 ছুটি'}[code];
+      var bg = curSt === code ? ({P: '#16a34a', A: '#dc2626', L: '#d97706', SL: '#0284c7', CL: '#7c3aed'}[code]) : '#e2e8f0';
+      var clr = curSt === code ? 'white' : '#334155';
+      return '<button class="btn noprint" style="background:' + bg + '; color:' + clr + '; padding:4px 6px; font-size:10.5px;" onclick="setAttStatus(\'' + groupKey + '\',\'' + item.id + '\',\'' + code + '\')">' + lbl + '</button>';
+    }).join('');
+    var printStatus = {P: '✅ উপস্থিত (P)', A: '❌ অনুপস্থিত (A)', L: '⏰ দেরি (L)', SL: '🩺 অসুস্থ ছুটি (SL)', CL: '🌴 ছুটি (CL)'}[curSt];
+    var cleanNum = item.phone.replace(/[^0-9]/g, '');
+    if (cleanNum.length === 11) cleanNum = '88' + cleanNum;
+    var waMsg = encodeURIComponent(rootDB.name + ': আসসালামু আলাইকুম, ' + item.name + ' আজ (' + dt + ') প্রতিষ্ঠানে অনুপস্থিত রয়েছেন।');
+    var waBtn = (curSt === 'A' && cleanNum) ? '<button class="btn" style="background:#22c55e;" onclick="window.open(\'https://wa.me' + cleanNum + '?text=' + waMsg + '\')">WA</button>' : '-';
+    tbl.innerHTML += '<tr><td><b>' + item.code + '</b></td><td style="text-align:left;"><b>' + item.name + '</b></td><td>' + item.sub + '</td><td>' + btnHtml + '<span style="display:none;" class="print-only-st">' + printStatus + '</span></td><td>উপস্থিত: <b style="color:green;">' + pCnt + '</b> | দেরি: <b style="color:#d97706;">' + lCnt + '</b> | ছুটি: <b style="color:#0284c7;">' + lvCnt + '</b> | অনুপস্থিত: <b style="color:red;">' + aCnt + '</b></td><td class="noprint">' + waBtn + '</td></tr>';
+  });
+  var lvList = db.leaves || [];
+  document.getElementById('attLeaveSummary').innerHTML = lvList.length > 0 ? ('<b>📋 অনুমোদিত ছুটির তালিকা:</b><br>' + lvList.map(function(l, idx) {
+    return '• <b>' + l.name + '</b> — ' + l.days + ' (' + l.reason + ') <button class="btn noprint" style="background:#dc2626; padding:1px 5px; font-size:10px;" onclick="db.leaves.splice(' + idx + ',1); drawAttendanceSheet(); saveAll(true);">X</button>';
+  }).join('<br>')) : '';
+}
 function openSuperAdminUsers() {
   if (!currentUser) return;
   dbRef.ref('madrashas').once('value').then(function(snap) {
     var all = snap.val() || {}, uids = Object.keys(all);
-    var msg = "📊 মোট নিবন্ধিত প্রতিষ্ঠান: " + uids.length + " টি\n\n";
+    var msg = "👑 সুপার অ্যাডমিন ড্যাশবোর্ড\n📊 মোট নিবন্ধিত প্রতিষ্ঠান / ইউজার: " + uids.length + " টি\n\n";
     uids.forEach(function(u, i) {
       var m = all[u], st = m.blocked ? "[🚫 ব্লকড]" : "[✅ সচল]";
-      msg += (i + 1) + ". " + (m.name || 'নাম নেই') + " (কোড: " + u.substring(0,6).toUpperCase() + ") " + st + "\n";
+      msg += (i + 1) + ". " + (m.name || 'নাম নেই') + " (কোড: " + u.substring(0, 6).toUpperCase() + ") " + st + "\n";
     });
-    var pick = prompt(msg + "\nকোনো প্রতিষ্ঠানকে বের/ব্লক বা আনব্লক করতে চাইলে তার ক্রমিক নম্বর লিখুন:");
+    var pick = prompt(msg + "\nকোনো প্রতিষ্ঠানকে ব্লক বা আনব্লক করতে চাইলে তার ক্রমিক নম্বর লিখে OK দিন:");
     if (!pick) return;
     var idx = Number(pick) - 1;
     if (idx >= 0 && idx < uids.length) {
@@ -2298,7 +2389,7 @@ function openSuperAdminUsers() {
         alert(newBlockState ? "🚫 প্রতিষ্ঠানটিকে ওয়েবসাইট থেকে ব্লক/বের করে দেওয়া হয়েছে!" : "✅ প্রতিষ্ঠানটির অ্যাক্সেস পুনরায় চালু করা হয়েছে!");
       });
     }
-  });
+  }).catch(function(err) { alert("⚠️ ডাটাবেস পারমিশন এরর: Firebase Rules আপডেট করুন।\n(" + err.message + ")"); });
 }
 
 function injectSuperAdminButtons() {
