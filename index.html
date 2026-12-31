@@ -2331,20 +2331,18 @@ window.downloadAndOpenDrive = function() {
   rootDB.sessions[rootDB.activeSession] = db;
   var jsonStr = JSON.stringify(rootDB);
   var fname = 'Madrasa_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
-  var blob = new Blob([jsonStr], { type: 'application/json' });
-  var file = new File([blob], fname, { type: 'application/json' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: rootDB.name + ' ব্যাকআপ' }).catch(function() {});
+  if (navigator.share) {
+    navigator.share({
+      title: rootDB.name + ' ব্যাকআপ',
+      text: jsonStr
+    }).catch(function() {});
   } else {
+    var blob = new Blob([jsonStr], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = fname;
     a.click();
-    setTimeout(function() {
-      if (confirm('✅ ব্যাকআপ ফাইলটি ডাউনলোড হয়েছে! এখন কি ফাইলটি আপলোড করার জন্য Google Drive ওপেন করতে চান?')) {
-        window.open('https://google.com', '_blank');
-      }
-    }, 600);
+    alert('✅ ব্যাকআপ ফাইলটি ডাউনলোড হয়েছে!');
   }
 };
 
