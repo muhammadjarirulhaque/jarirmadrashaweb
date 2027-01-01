@@ -2282,6 +2282,244 @@ window.drawIdCards = function() {
   }, 150);
 };
 </script>
+<script>
+(function() {
+  var b5 = document.getElementById('b5');
+  if (b5 && !document.getElementById('rutSubTabs')) {
+    var origHtml = b5.innerHTML;
+    b5.innerHTML =
+      '<div id="rutSubTabs" class="sub-tabs noprint">' +
+        '<button type="button" class="sub-tab active" onclick="switchRutMode(\'exam\', this)">📅 পরীক্ষার রুটিন</button>' +
+        '<button type="button" class="sub-tab" onclick="switchRutMode(\'class\', this)">🕒 দৈনিক ক্লাস রুটিন</button>' +
+        '<button type="button" class="sub-tab" onclick="switchRutMode(\'syllabus\', this)">📚 শ্রেণি সিলেবাস</button>' +
+      '</div>' +
+      '<div id="rutExamSec">' + origHtml + '</div>' +
+      '<div id="rutClassSec" style="display:none;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;background:#eff6ff;padding:8px;border-radius:6px;">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<b>দেখুন:</b> <select id="crViewMode" onchange="toggleCrFilter();drawClassRoutine();" style="font-weight:bold;color:#1d4ed8;"><option value="class">শ্রেণি ভিত্তিক রুটিন</option><option value="teacher">শিক্ষক ভিত্তিক রুটিন</option></select>' +
+            '<span id="crClsWrap"><b>শ্রেণি:</b> <select id="crCls" onchange="drawClassRoutine()" style="font-weight:bold;color:#0f766e;"></select></span>' +
+            '<span id="crTcWrap" style="display:none;"><b>শিক্ষক:</b> <select id="crTcFilter" onchange="drawClassRoutine()" style="font-weight:bold;color:#0f766e;"></select></span>' +
+          '</div>' +
+          '<div>' +
+            '<button type="button" class="btn" style="background:#3b82f6;" onclick="printSection(\'crPrintBox\')">🖨️ রুটিন প্রিন্ট</button>' +
+            '<button type="button" class="btn" style="background:#10b981;" onclick="sharePDF(\'crPrintBox\', \'Class_Routine\')">PDF শেয়ার</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:9px;border-radius:6px;margin-bottom:10px;">' +
+          '<b style="font-size:12px;color:#0f766e;display:block;margin-bottom:6px;">+ নতুন ক্লাস ঘণ্টা যোগ করুন (একই সময়ে শিক্ষকের ২টি ক্লাস পড়লে অটো এলার্ট দিবে):</b>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<select id="crDay" style="font-weight:bold;"><option>শনিবার</option><option>রবিবার</option><option>সোমবার</option><option>মঙ্গলবার</option><option>বুধবার</option><option>বৃহস্পতিবার</option><option>প্রতিদিন (শনি-বৃহঃ)</option></select>' +
+            '<input type="text" id="crPeriod" placeholder="ঘণ্টা (যেমন: ১ম ঘণ্টা)" style="width:115px;">' +
+            '<input type="time" id="crStart" value="09:00" title="শুরুর সময়"> <span>থেকে</span> <input type="time" id="crEnd" value="09:45" title="শেষ সময়">' +
+            '<input type="text" id="crSub" placeholder="বিষয় / কিতাব" style="width:130px;">' +
+            '<select id="crTeacher" style="font-weight:bold;color:#0f766e;min-width:145px;"></select>' +
+            '<button type="button" class="btn" style="background:#047857;padding:7px 12px;" onclick="addClassRoutineRow()">+ যোগ করুন</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="crPrintBox" style="background:white;padding:12px;border:2px solid #0f766e;border-radius:6px;">' +
+          '<div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:6px;margin-bottom:8px;">' +
+            '<h2 id="crMadName" style="margin:0;color:#0f766e;font-size:18px;"></h2><small id="crMadAddr"></small><br>' +
+            '<div id="crSubHead" style="font-weight:bold;color:#047857;font-size:13.5px;margin-top:3px;"></div>' +
+            '<span style="background:#0f766e;color:white;padding:2px 14px;border-radius:4px;font-size:11.5px;font-weight:bold;display:inline-block;margin-top:4px;">দৈনিক ক্লাস রুটিন</span>' +
+          '</div>' +
+          '<div style="overflow-x:auto;"><table id="tClassRoutine"></table></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 10px;font-size:11.5px;font-weight:bold;"><span style="border-top:1px solid #333;padding-top:3px;">শিক্ষা সচিব / নাযিমে তালীমাত</span><span style="border-top:1px solid #333;padding-top:3px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span></div>' +
+          '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="rutSyllabusSec" style="display:none;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px;background:#fffbeb;padding:8px;border-radius:6px;">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+            '<b>শ্রেণি:</b> <select id="sylCls" onchange="drawSyllabus()" style="font-weight:bold;color:#b45309;"></select>' +
+            '<b>পরীক্ষা / পর্ব:</b> <select id="sylTerm" onchange="drawSyllabus()" style="font-weight:bold;color:#b45309;"><option value="annual">পূর্ণাঙ্গ বার্ষিক সিলেবাস</option><option value="ex1">১ম সাময়িক পরীক্ষা</option><option value="ex2">২য় সাময়িক পরীক্ষা</option><option value="ex3">বার্ষিক পরীক্ষা</option></select>' +
+          '</div>' +
+          '<div>' +
+            '<button type="button" class="btn" style="background:#3b82f6;" onclick="printSection(\'sylPrintBox\')">🖨️ সিলেবাস প্রিন্ট</button>' +
+            '<button type="button" class="btn" style="background:#10b981;" onclick="sharePDF(\'sylPrintBox\', \'Class_Syllabus\')">PDF শেয়ার</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' +
+          '<input type="text" id="sylSub" placeholder="বিষয় / কিতাবের নাম" style="width:145px;">' +
+          '<input type="text" id="sylBook" placeholder="নির্ধারিত অধ্যায় / সূরা / পৃষ্ঠা নম্বর" style="flex:1;min-width:190px;">' +
+          '<select id="sylTeacher" style="min-width:140px;"></select>' +
+          '<button type="button" class="btn" style="background:#d97706;" onclick="addSyllabusRow()">+ সিলেবাস যোগ</button>' +
+        '</div>' +
+        '<div id="sylPrintBox" style="background:white;padding:12px;border:2px solid #0f766e;border-radius:6px;">' +
+          '<div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:6px;margin-bottom:8px;">' +
+            '<h2 id="sylMadName" style="margin:0;color:#0f766e;font-size:18px;"></h2><small id="sylMadAddr"></small><br>' +
+            '<div id="sylSubHead" style="font-weight:bold;color:#047857;font-size:13.5px;margin-top:3px;"></div>' +
+            '<span style="background:#d97706;color:white;padding:2px 14px;border-radius:4px;font-size:11.5px;font-weight:bold;display:inline-block;margin-top:4px;">পাঠ্যক্রম ও সিলেবাস</span>' +
+          '</div>' +
+          '<div style="overflow-x:auto;"><table id="tSyllabus"></table></div>' +
+          '<div style="display:flex;justify-content:space-between;margin-top:30px;padding:0 10px;font-size:11.5px;font-weight:bold;"><span style="border-top:1px solid #333;padding-top:3px;">শিক্ষা সচিব / নাযিমে তালীমাত</span><span style="border-top:1px solid #333;padding-top:3px;">মুহতামিম / অধ্যক্ষের স্বাক্ষর</span></div>' +
+          '<div class="dev-credit">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
+        '</div>' +
+      '</div>';
+  }
+})();
+function switchRutMode(mode, el) {
+  document.querySelectorAll('#rutSubTabs .sub-tab').forEach(function(b) { b.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  document.getElementById('rutExamSec').style.display = mode === 'exam' ? 'block' : 'none';
+  document.getElementById('rutClassSec').style.display = mode === 'class' ? 'block' : 'none';
+  document.getElementById('rutSyllabusSec').style.display = mode === 'syllabus' ? 'block' : 'none';
+  syncCrAndSylDropdowns();
+  if (mode === 'class') drawClassRoutine();
+  if (mode === 'syllabus') drawSyllabus();
+}
+
+function syncCrAndSylDropdowns() {
+  var clsKeys = Object.keys(db.st || {});
+  new Array('crCls', 'sylCls').forEach(function(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var cur = el.value;
+    el.innerHTML = clsKeys.map(function(k) {
+      var dept = (db.depts && db.depts[k] && db.depts[k].trim()) ? ' (' + db.depts[k].trim() + ')' : '';
+      return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + k + dept + '</option>';
+    }).join('');
+  });
+  var tcList = db.tc || new Array();
+  var tcOpts = tcList.map(function(t) { return '<option value="' + t.n + '">' + t.n + ' (' + t.r + ')</option>'; }).join('');
+  if (!tcOpts) tcOpts = '<option value="">শিক্ষক তালিকা খালি</option>';
+  new Array('crTeacher', 'crTcFilter', 'sylTeacher').forEach(function(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var cur = el.value;
+    el.innerHTML = tcOpts;
+    if (cur) el.value = cur;
+  });
+}
+
+function toggleCrFilter() {
+  var m = document.getElementById('crViewMode').value;
+  document.getElementById('crClsWrap').style.display = m === 'class' ? 'inline-block' : 'none';
+  document.getElementById('crTcWrap').style.display = m === 'teacher' ? 'inline-block' : 'none';
+}
+
+function timeToMins(tStr) {
+  if (!tStr) return 0;
+  var p = tStr.split(':');
+  return (parseInt(p[0], 10) * 60) + parseInt(p[1], 10);
+}
+
+function addClassRoutineRow() {
+  var cls = document.getElementById('crCls').value;
+  var day = document.getElementById('crDay').value;
+  var period = document.getElementById('crPeriod').value.trim() || 'নির্ধারিত ঘণ্টা';
+  var start = document.getElementById('crStart').value;
+  var end = document.getElementById('crEnd').value;
+  var sub = document.getElementById('crSub').value.trim();
+  var teacher = document.getElementById('crTeacher').value;
+
+  if (!sub || !teacher) { alert('⚠️ বিষয়ের নাম এবং শিক্ষক অবশ্যই নির্বাচন করুন!'); return; }
+  if (!start || !end || timeToMins(end) <= timeToMins(start)) { alert('⚠️ শেষ সময় অবশ্যই শুরুর সময়ের পরে হতে হবে!'); return; }
+
+  if (!db.classRoutines) db.classRoutines = {};
+  var newS = timeToMins(start), newE = timeToMins(end), conflictFound = null;
+
+  Object.keys(db.classRoutines).forEach(function(otherCls) {
+    (db.classRoutines[otherCls] || new Array()).forEach(function(r) {
+      var sameTeacher = (r.teacher === teacher);
+      var sameDay = (r.day === day || r.day === 'প্রতিদিন (শনি-বৃহঃ)' || day === 'প্রতিদিন (শনি-বৃহঃ)');
+      var rS = timeToMins(r.start), rE = timeToMins(r.end);
+      var timeOverlap = (newS < rE && newE > rS);
+      if (sameTeacher && sameDay && timeOverlap) {
+        conflictFound = { cls: otherCls, day: r.day, time: formatTime12(r.start) + ' - ' + formatTime12(r.end), sub: r.sub };
+      }
+    });
+  });
+
+  if (conflictFound) {
+    alert('🚨 সময় সংঘর্ষ সতর্কতা (Teacher Clash)!\n\nসম্মানিত শিক্ষক "' + teacher + '" ইতিমধ্যেই [' + conflictFound.cls + '] শ্রেণিতে ' + conflictFound.day + ' (' + conflictFound.time + ') সময়ে "' + conflictFound.sub + '" ক্লাসে নির্ধারিত আছেন!\n\nঅনুগ্রহ করে সময় অথবা শিক্ষক পরিবর্তন করুন।');
+    return;
+  }
+
+  if (!db.classRoutines[cls]) db.classRoutines[cls] = new Array();
+  db.classRoutines[cls].push({ day: day, period: period, start: start, end: end, sub: sub, teacher: teacher });
+  db.classRoutines[cls].sort(function(a, b) { return timeToMins(a.start) - timeToMins(b.start); });
+  document.getElementById('crSub').value = '';
+  drawClassRoutine();
+  saveAll(true);
+}
+
+function drawClassRoutine() {
+  syncCrAndSylDropdowns();
+  if (!db.classRoutines) db.classRoutines = {};
+  var mode = document.getElementById('crViewMode').value;
+  var tbl = document.getElementById('tClassRoutine');
+  document.getElementById('crMadName').innerText = rootDB.name;
+  document.getElementById('crMadAddr').innerText = rootDB.addr;
+  var yr = db.yearName ? ' | শিক্ষাবর্ষ: ' + db.yearName : '';
+
+  if (mode === 'class') {
+    var cls = document.getElementById('crCls').value;
+    var dept = (db.depts && db.depts[cls] && db.depts[cls].trim()) ? ' (' + db.depts[cls].trim() + ')' : '';
+    document.getElementById('crSubHead').innerText = 'শ্রেণি: ' + cls + dept + yr;
+    var list = db.classRoutines[cls] || new Array();
+    tbl.innerHTML = '<tr><th>বার</th><th>ঘণ্টা</th><th>সময়</th><th>বিষয় / কিতাব</th><th>শিক্ষকের নাম</th><th class="noprint">মুছুন</th></tr>';
+    if (!list.length) { tbl.innerHTML += '<tr><td colspan="6">এই শ্রেণির দৈনিক ক্লাস রুটিন এখনো যুক্ত করা হয়নি</td></tr>'; return; }
+    list.forEach(function(r, idx) {
+      tbl.innerHTML += '<tr><td><b>' + r.day + '</b></td><td>' + r.period + '</td><td>' + formatTime12(r.start) + ' - ' + formatTime12(r.end) + '</td><td style="font-weight:bold;color:#0f766e;">' + r.sub + '</td><td><b>' + r.teacher + '</b></td><td class="noprint"><button class="btn" style="background:#dc2626;" onclick="db.classRoutines[\'' + cls + '\'].splice(' + idx + ',1);drawClassRoutine();saveAll(true);">X</button></td></tr>';
+    });
+  } else {
+    var tcName = document.getElementById('crTcFilter').value;
+    document.getElementById('crSubHead').innerText = 'শিক্ষক: ' + tcName + ' - এর সাপ্তাহিক ক্লাস রুটিন' + yr;
+    tbl.innerHTML = '<tr><th>বার</th><th>সময়</th><th>ঘণ্টা</th><th>শ্রেণি</th><th>বিষয় / কিতাব</th></tr>';
+    var tcRows = new Array();
+    Object.keys(db.classRoutines).forEach(function(cName) {
+      (db.classRoutines[cName] || new Array()).forEach(function(r) {
+        if (r.teacher === tcName) tcRows.push({ cls: cName, day: r.day, period: r.period, start: r.start, end: r.end, sub: r.sub });
+      });
+    });
+    tcRows.sort(function(a, b) { return timeToMins(a.start) - timeToMins(b.start); });
+    if (!tcRows.length) { tbl.innerHTML += '<tr><td colspan="5">এই শিক্ষকের কোনো ক্লাস এখনো নির্ধারিত হয়নি</td></tr>'; return; }
+    tcRows.forEach(function(r) {
+      tbl.innerHTML += '<tr><td><b>' + r.day + '</b></td><td>' + formatTime12(r.start) + ' - ' + formatTime12(r.end) + '</td><td>' + r.period + '</td><td style="font-weight:bold;color:#1d4ed8;">' + r.cls + '</td><td style="font-weight:bold;color:#0f766e;">' + r.sub + '</td></tr>';
+    });
+  }
+}
+
+function addSyllabusRow() {
+  var cls = document.getElementById('sylCls').value, term = document.getElementById('sylTerm').value;
+  var sub = document.getElementById('sylSub').value.trim(), book = document.getElementById('sylBook').value.trim(), tc = document.getElementById('sylTeacher').value;
+  if (!sub || !book) { alert('⚠️ বিষয়ের নাম এবং নির্ধারিত অধ্যায়/পাঠ্যবই লিখুন!'); return; }
+  if (!db.syllabuses) db.syllabuses = {};
+  if (!db.syllabuses[cls]) db.syllabuses[cls] = {};
+  if (!db.syllabuses[cls][term]) db.syllabuses[cls][term] = new Array();
+  db.syllabuses[cls][term].push({ sub: sub, book: book, teacher: tc || '-' });
+  document.getElementById('sylSub').value = ''; document.getElementById('sylBook').value = '';
+  drawSyllabus(); saveAll(true);
+}
+
+function drawSyllabus() {
+  syncCrAndSylDropdowns();
+  var cls = document.getElementById('sylCls').value, termSel = document.getElementById('sylTerm'), term = termSel.value;
+  var termTitle = termSel.options[termSel.selectedIndex] ? termSel.options[termSel.selectedIndex].text : '';
+  var dept = (db.depts && db.depts[cls] && db.depts[cls].trim()) ? ' (' + db.depts[cls].trim() + ')' : '';
+  document.getElementById('sylMadName').innerText = rootDB.name;
+  document.getElementById('sylMadAddr').innerText = rootDB.addr;
+  document.getElementById('sylSubHead').innerText = 'শ্রেণি: ' + cls + dept + ' | ' + termTitle + (db.yearName ? ' (' + db.yearName + ')' : '');
+  var list = (db.syllabuses && db.syllabuses[cls] && db.syllabuses[cls][term]) ? db.syllabuses[cls][term] : new Array();
+  var tbl = document.getElementById('tSyllabus');
+  tbl.innerHTML = '<tr><th>ক্রম</th><th>বিষয় / কিতাব</th><th>নির্ধারিত অধ্যায় / পাঠ্যসূচি</th><th>বিষয়ভিত্তিক শিক্ষক</th><th class="noprint">মুছুন</th></tr>';
+  if (!list.length) { tbl.innerHTML += '<tr><td colspan="5">এই শ্রেণির সিলেবাস এখনো যুক্ত করা হয়নি</td></tr>'; return; }
+  list.forEach(function(item, idx) {
+    tbl.innerHTML += '<tr><td>' + (idx + 1) + '</td><td style="font-weight:bold;color:#0f766e;">' + item.sub + '</td><td style="text-align:left;">' + item.book + '</td><td><b>' + item.teacher + '</b></td><td class="noprint"><button class="btn" style="background:#dc2626;" onclick="db.syllabuses[\'' + cls + '\'][\'' + term + '\'].splice(' + idx + ',1);drawSyllabus();saveAll(true);">X</button></td></tr>';
+  });
+}
+
+var _origSyncPortal = window.syncPublicPortal;
+window.syncPublicPortal = function() {
+  if (typeof _origSyncPortal === 'function') _origSyncPortal();
+  if (!currentUser) return;
+  var code = currentUser.uid.substring(0, 6).toUpperCase();
+  dbRef.ref('public_portal/' + code).update({
+    classRoutines: db.classRoutines || {},
+    syllabuses: db.syllabuses || {}
+  });
+};
+</script>
 </body>
 </html>
+
 
