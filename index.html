@@ -2156,41 +2156,29 @@ function googleTranslateElementInit() {
 })();
 </script>
 <style>
-  .admit-page { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) !important; gap: 12px !important; width: 100%; padding: 6px; background: white; margin-bottom: 12px; page-break-after: always; break-after: page; }
-  .admit-card { border: 2px solid #0f766e !important; border-radius: 8px !important; padding: 10px 12px !important; background: #ffffff !important; font-size: 11.5px !important; height: auto !important; min-height: 205px !important; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 6px rgba(15,118,110,0.08); break-inside: avoid; }
-  .admit-head { text-align: center; border-bottom: 1.5px solid #0f766e; padding-bottom: 5px; margin-bottom: 6px; }
-  .admit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 11px; background: #f8fafc; padding: 6px 8px; border-radius: 5px; border: 1px solid #e2e8f0; text-align: left; }
+  .admit-page { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important; gap: 12px !important; width: 100%; padding: 6px; background: white; margin-bottom: 12px; page-break-after: always; break-after: page; }
+  .admit-card { border: 2px solid #0f766e !important; border-radius: 8px !important; padding: 10px 12px !important; background: #ffffff !important; font-size: 11px !important; height: auto !important; min-height: 225px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-sizing: border-box !important; break-inside: avoid; }
+  .admit-head { text-align: center !important; border-bottom: 1.5px solid #0f766e; padding-bottom: 5px; margin-bottom: 6px; width: 100%; }
+  .admit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; font-size: 10.5px; background: #f8fafc; padding: 6px 8px; border-radius: 5px; border: 1px solid #cbd5e1; text-align: left; }
   .admit-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .admit-sign-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 22px; padding: 0 4px; font-size: 10px; font-weight: bold; color: #1e293b; }
 
-  .id-page { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important; gap: 12px !important; width: 100%; padding: 6px; background: white; margin-bottom: 12px; page-break-after: always; break-after: page; }
-  .id-card { border: 2px solid #0f766e !important; border-radius: 10px !important; overflow: hidden !important; padding: 0 !important; background: #ffffff !important; font-size: 10.5px !important; height: auto !important; min-height: 265px !important; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 3px 8px rgba(15,118,110,0.1); break-inside: avoid; }
-  .id-banner { background: linear-gradient(135deg, #0f766e, #047857); color: white; text-align: center; padding: 7px 6px; }
-  .id-photo { width: 52px !important; height: 60px !important; border: 1.5px solid #0f766e !important; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #64748b; background: #f8fafc; object-fit: cover; }
-  .id-info-box { padding: 4px 10px; font-size: 10px; line-height: 1.55; color: #1e293b; text-align: left; }
+  .id-page { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)) !important; gap: 12px !important; width: 100%; padding: 6px; background: white; margin-bottom: 12px; page-break-after: always; break-after: page; }
+  .id-card { border: 2px solid #0f766e !important; border-radius: 10px !important; overflow: hidden !important; padding: 0 !important; background: #ffffff !important; font-size: 10px !important; height: auto !important; min-height: 295px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-sizing: border-box !important; break-inside: avoid; }
+  .id-banner { background: #0f766e !important; color: #ffffff !important; text-align: center !important; padding: 7px 6px !important; width: 100% !important; display: block !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .id-photo { width: 52px !important; height: 60px !important; border: 1.5px solid #0f766e !important; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #64748b; background: #f8fafc; object-fit: cover; flex-shrink: 0; }
+  .id-info-box { padding: 4px 10px !important; font-size: 9.8px !important; line-height: 1.5 !important; color: #1e293b !important; text-align: left !important; }
   .id-info-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dashed #e2e8f0; padding: 1.5px 0; }
-  .id-footer { background: #f0fdf4; border-top: 1px solid #bbf7d0; padding: 5px 8px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5px; }
-
-  .modal { padding: 10px !important; }
-  .admit-box, .rep-box, .memo, .ts-sheet, .combo-wrap { box-shadow: 0 4px 15px rgba(15, 23, 42, 0.12); }
-  .ts-info div, .mrow span, .combo-box div { word-break: break-word; }
-
-  @media (max-width: 600px) {
-    .ts-info, .combo-top { grid-template-columns: 1fr !important; gap: 6px !important; }
-    .ts-sum { grid-template-columns: repeat(2, 1fr) !important; }
-    .cards { grid-template-columns: repeat(2, 1fr) !important; }
-    .memo { padding: 12px !important; font-size: 12.5px !important; }
-  }
+  .id-footer { background: #f0fdf4 !important; border-top: 1px solid #bbf7d0 !important; padding: 6px 8px !important; display: flex !important; justify-content: space-between !important; align-items: flex-end !important; font-size: 8.5px !important; gap: 8px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   @media print {
-    .admit-page { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
-    .admit-card { height: 202px !important; min-height: 202px !important; box-shadow: none !important; }
-    .id-page { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
-    .id-card { height: 245px !important; min-height: 245px !important; font-size: 9px !important; box-shadow: none !important; }
-    .id-info-box { font-size: 8.5px !important; padding: 2px 7px !important; }
-    .ts-info, .combo-top { grid-template-columns: 1fr 1fr !important; }
-    .ts-sum { grid-template-columns: repeat(5, 1fr) !important; }
-    table { page-break-inside: auto; }
-    tr { page-break-inside: avoid; page-break-after: auto; }
+    .admit-page { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    .admit-card { height: 222px !important; min-height: 222px !important; padding: 8px 10px !important; }
+    .admit-sign-row { margin-top: 18px !important; }
+    .id-page { grid-template-columns: repeat(3, 1fr) !important; gap: 7px !important; }
+    .id-card { height: 272px !important; min-height: 272px !important; font-size: 9px !important; }
+    .id-info-box { font-size: 8.5px !important; padding: 3px 7px !important; line-height: 1.4 !important; }
+    .id-footer { padding: 4px 6px !important; font-size: 7.5px !important; }
   }
 </style>
 <script>
@@ -2206,9 +2194,9 @@ window.drawAdmit = function() {
       var res = stCalc(s, c), st = res.due === 0 ? '<b style="color:#047857;">পরিশোধিত</b>' : '<b style="color:#dc2626;">বকেয়া: ৳ ' + res.due + '</b>';
       page.innerHTML += '<div class="admit-card">' +
         '<div class="admit-head">' +
-          '<b style="color:#0f766e; font-size:14.5px; display:block;">' + rootDB.name + '</b>' +
-          '<small style="font-size:10px; color:#475569;">' + rootDB.addr + '</small><br>' +
-          '<span contenteditable="true" onblur="saveCustomHead(\'' + adKey + '\', this.innerHTML)" style="background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:10.5px; font-weight:bold; display:inline-block; margin-top:4px;">' + adBadge + '</span>' +
+          '<div style="color:#0f766e; font-size:14.5px; font-weight:bold; text-align:center;">' + rootDB.name + '</div>' +
+          '<div style="font-size:10px; color:#475569; text-align:center;">' + rootDB.addr + '</div>' +
+          '<span contenteditable="true" onblur="saveCustomHead(\'' + adKey + '\', this.innerHTML)" style="background:#0f766e; color:white; padding:2px 12px; border-radius:4px; font-size:10px; font-weight:bold; display:inline-block; margin-top:4px;">' + adBadge + '</span>' +
         '</div>' +
         '<div class="admit-grid">' +
           '<div class="admit-row" style="grid-column:1/-1;"><b>শিক্ষার্থীর নাম:</b> ' + (s.n || '-') + '</div>' +
@@ -2217,15 +2205,16 @@ window.drawAdmit = function() {
           '<div class="admit-row"><b>রোল নং:</b> <b style="color:#0f766e;">' + s.r + '</b></div>' +
           '<div class="admit-row" style="grid-column:1/-1;"><b>বেতন অবস্থা:</b> ' + st + '</div>' +
         '</div>' +
-        '<div style="display:flex; justify-content:space-between; margin-top:22px; padding:0 4px; font-size:10px; font-weight:bold; color:#334155;">' +
+        '<div class="admit-sign-row">' +
           '<span style="border-top:1px solid #334155; padding-top:2px;">শ্রেণি শিক্ষক</span>' +
           '<span style="border-top:1px solid #334155; padding-top:2px;">মুহতামিম / অধ্যক্ষ</span>' +
         '</div>' +
-        '<div class="dev-credit" style="font-size:8.5px; margin-top:3px; padding-top:2px;">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
+        '<div class="dev-credit" style="font-size:8px; margin-top:2px; padding-top:2px;">Software Developed by: <b>Muhammad Jarirul Haque</b></div>' +
       '</div>';
     });
     area.appendChild(page);
   }
+  if (typeof injectSignaturesIntoContainer === 'function') setTimeout(function() { injectSignaturesIntoContainer(area); }, 60);
 };
 
 window.drawIdCards = function() {
@@ -2235,36 +2224,53 @@ window.drawIdCards = function() {
     var c = document.getElementById('idCls').value, dept = (db.depts && db.depts[c] && db.depts[c].trim()) ? ' (' + db.depts[c].trim() + ')' : '';
     (db.st[c] || new Array()).forEach(function(s) {
       var b = s.bio || {}, waNum = (b.gphone && b.gphone.trim()) ? b.gphone.trim() : (s.p || '');
-      cardsData.push({ qrId: 'STU|' + c + '|' + s.r, badge: 'শিক্ষার্থী পরিচয়পত্র', photo: b.photo || '', title: s.n, line1: '<b>পিতা:</b> ' + (s.f || '-'), line2: '<b>শ্রেণি:</b> ' + c + dept + ' | <b>রোল:</b> ' + s.r, line3: '<b>রক্ত:</b> ' + (b.blood || '-') + ' | <b>মোবা:</b> ' + (waNum || '-') });
+      cardsData.push({
+        qrId: 'STU|' + c + '|' + s.r,
+        badge: 'শিক্ষার্থী পরিচয়পত্র',
+        photo: b.photo || '',
+        title: s.n,
+        rows: new Array(
+          '<b>পিতা:</b> ' + (s.f || '-'),
+          '<b>শ্রেণি:</b> ' + c + dept + ' | <b>রোল:</b> ' + s.r,
+          '<b>জন্ম তারিখ:</b> ' + (b.dob || '-') + ' | <b>রক্ত:</b> ' + (b.blood || '-'),
+          '<b>জন্ম নিবন্ধন:</b> ' + (b.brn || '-'),
+          '<b>জরুরি মোবা:</b> ' + (waNum || '-')
+        )
+      });
     });
   } else {
-    db.tc.forEach(function(t, i) { var b = t.bio || {}; cardsData.push({ qrId: 'TC|' + i, badge: 'শিক্ষক পরিচয়পত্র', photo: b.photo || '', title: t.n, line1: '<b>পদবি:</b> ' + t.r, line2: '<b>আইডি:</b> T-' + (i + 1) + ' | <b>রক্ত:</b> ' + (b.blood || '-'), line3: '<b>মোবা:</b> ' + (t.p || '-') }); });
-    (db.emp || new Array()).forEach(function(e, i) { var b = e.bio || {}; cardsData.push({ qrId: 'EMP|' + i, badge: 'কর্মচারী পরিচয়পত্র', photo: b.photo || '', title: e.n, line1: '<b>পদবি:</b> ' + e.r, line2: '<b>আইডি:</b> E-' + (i + 1) + ' | <b>রক্ত:</b> ' + (b.blood || '-'), line3: '<b>মোবা:</b> ' + (e.p || '-') }); });
+    db.tc.forEach(function(t, i) {
+      var b = t.bio || {};
+      cardsData.push({ qrId: 'TC|' + i, badge: 'শিক্ষক পরিচয়পত্র', photo: b.photo || '', title: t.n, rows: new Array('<b>পদবি:</b> ' + t.r, '<b>আইডি:</b> T-' + (i + 1) + ' | <b>রক্ত:</b> ' + (b.blood || '-'), '<b>জন্ম তারিখ:</b> ' + (b.dob || '-'), '<b>NID:</b> ' + (b.nid || '-'), '<b>মোবাইল:</b> ' + (t.p || '-')) });
+    });
+    (db.emp || new Array()).forEach(function(e, i) {
+      var b = e.bio || {};
+      cardsData.push({ qrId: 'EMP|' + i, badge: 'কর্মচারী পরিচয়পত্র', photo: b.photo || '', title: e.n, rows: new Array('<b>পদবি:</b> ' + e.r, '<b>আইডি:</b> E-' + (i + 1) + ' | <b>রক্ত:</b> ' + (b.blood || '-'), '<b>জন্ম তারিখ:</b> ' + (b.dob || '-'), '<b>NID:</b> ' + (b.nid || '-'), '<b>মোবাইল:</b> ' + (e.p || '-')) });
+    });
   }
   for (var i = 0; i < cardsData.length; i += 9) {
     var page = document.createElement('div'); page.className = 'id-page';
     cardsData.slice(i, i + 9).forEach(function(item, idx) {
       var qrBoxId = 'qr_' + i + '_' + idx;
       var pBox = item.photo ? '<img src="' + item.photo + '" class="id-photo">' : '<div class="id-photo">ছবি</div>';
+      var rowsHtml = item.rows.map(function(rTxt, rIdx) {
+        return '<div class="id-info-row"' + (rIdx === item.rows.length - 1 ? ' style="border-bottom:none;"' : '') + '>' + rTxt + '</div>';
+      }).join('');
       page.innerHTML += '<div class="id-card">' +
         '<div class="id-banner">' +
-          '<b style="font-size:11.5px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + rootDB.name + '</b>' +
-          '<small style="font-size:8px; opacity:0.9; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + rootDB.addr + '</small>' +
-          '<span style="background:#ffffff; color:#0f766e; padding:1px 9px; border-radius:10px; font-size:8.5px; font-weight:bold; display:inline-block; margin-top:3px;">' + item.badge + '</span>' +
+          '<div style="font-size:11.5px; font-weight:bold; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + rootDB.name + '</div>' +
+          '<div style="font-size:8px; opacity:0.92; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + rootDB.addr + '</div>' +
+          '<span style="background:#ffffff; color:#0f766e; padding:1px 10px; border-radius:10px; font-size:8px; font-weight:bold; display:inline-block; margin-top:3px;">' + item.badge + '</span>' +
         '</div>' +
-        '<div style="display:flex; justify-content:space-evenly; align-items:center; padding:6px 4px 2px;">' +
+        '<div style="display:flex; justify-content:space-evenly; align-items:center; padding:5px 4px 2px;">' +
           pBox +
-          '<div id="' + qrBoxId + '" style="width:54px; height:54px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; display:flex; align-items:center; justify-content:center;"></div>' +
+          '<div id="' + qrBoxId + '" style="width:52px; height:52px; padding:2px; border:1px solid #cbd5e1; border-radius:4px; background:#fff; display:flex; align-items:center; justify-content:center;"></div>' +
         '</div>' +
-        '<div style="text-align:center; font-weight:bold; color:#0f766e; font-size:11.5px; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + item.title + '</div>' +
-        '<div class="id-info-box">' +
-          '<div class="id-info-row">' + item.line1 + '</div>' +
-          '<div class="id-info-row">' + item.line2 + '</div>' +
-          '<div class="id-info-row" style="border-bottom:none;">' + item.line3 + '</div>' +
-        '</div>' +
+        '<div style="text-align:center; font-weight:bold; color:#0f766e; font-size:11px; padding:0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + item.title + '</div>' +
+        '<div class="id-info-box">' + rowsHtml + '</div>' +
         '<div class="id-footer">' +
-          '<span style="color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:58%;">' + yr + '</span>' +
-          '<span style="border-top:1px solid #0f766e; padding-top:1px; font-weight:bold; color:#0f766e; white-space:nowrap;">মুহতামিম / অধ্যক্ষ</span>' +
+          '<span style="color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%;">' + yr + '</span>' +
+          '<span style="border-top:1px solid #0f766e; padding-top:1px; font-weight:bold; color:#0f766e; white-space:nowrap; flex-shrink:0;">মুহতামিম / অধ্যক্ষ</span>' +
         '</div>' +
       '</div>';
     });
@@ -2275,13 +2281,15 @@ window.drawIdCards = function() {
       for (var i = 0; i < cardsData.length; i += 9) {
         cardsData.slice(i, i + 9).forEach(function(item, idx) {
           var el = document.getElementById('qr_' + i + '_' + idx);
-          if (el) { el.innerHTML = ''; new QRCode(el, { text: item.qrId, width: 48, height: 48, correctLevel: QRCode.CorrectLevel.M }); }
+          if (el) { el.innerHTML = ''; new QRCode(el, { text: item.qrId, width: 46, height: 46, correctLevel: QRCode.CorrectLevel.M }); }
         });
       }
     }
+    if (typeof injectSignaturesIntoContainer === 'function') injectSignaturesIntoContainer(area);
   }, 150);
 };
 </script>
+
 <script>
 (function() {
   var b5 = document.getElementById('b5');
