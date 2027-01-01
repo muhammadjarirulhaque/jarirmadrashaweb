@@ -2647,6 +2647,193 @@ window.loadLicList = function() {
   }).catch(function(e) { box.innerHTML = '<p style="color:red;">ত্রুটি: ' + e.message + '</p>'; });
 };
 </script>
+<script>
+document.addEventListener('click', function(e) {
+  if (e.target && e.target.id === 'btnAdminGen') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (typeof window.generateLicenseCode === 'function') window.generateLicenseCode();
+  }
+}, true);
+
+(function() {
+  var defaultAttOrder = [
+    { val: 'teacher', label: 'শিক্ষকবৃন্দ' },
+    { val: 'student', label: 'শিক্ষার্থীবৃন্দ' },
+    { val: 'staff', label: 'কর্মচারীবৃন্দ' }
+  ];
+
+  function applyAttDropdownOrder() {
+    var sel = document.getElementById('attType');
+    if (!sel) return;
+    var order = (rootDB && rootDB.attTypeOrder) ? rootDB.attTypeOrder : defaultAttOrder;
+    var curVal = sel.value;
+    sel.innerHTML = order.map(function(o) {
+      return '<option value="' + o.val + '">' + o.label + '</option>';
+    }).join('');
+    if (curVal && order.some(function(x) { return x.val === curVal; })) {
+      sel.value = curVal;
+    } else {
+      sel.value = order[0].val;
+    }
+    if (typeof toggleAttCls === 'function') toggleAttCls();
+    if (typeof drawAttendanceSheet === 'function') drawAttendanceSheet();
+  }
+
+  window.openAttOrderModal = function() {
+    var old = document.getElementById('attOrderModal');
+    if (old) old.remove();
+    var modal = document.createElement('div');
+    modal.id = 'attOrderModal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.65);display:flex;justify-content:center;align-items:center;z-index:99999;padding:15px;';
+    modal.innerHTML = '<div style="background:white;width:100%;max-width:340px;padding:16px;border-radius:10px;border:2px solid #0f766e;">' +
+      '<h3 style="margin:0 0 10px 0;color:#0f766e;text-align:center;font-size:16px;">হাজিরা তালিকার ক্রম সাজান</h3>' +
+      '<div id="attOrderListBox"></div>' +
+      '<button type="button" class="btn" style="background:#047857;width:100%;padding:10px;margin-top:10px;font-size:13px;" onclick="document.getElementById(\'attOrderModal\').remove(); applyAttDropdownOrder(); saveAll(true);">✅ সেভ করে বন্ধ করুন</button>' +
+    '</div>';
+    document.body.appendChild(modal);
+    window.renderAttOrderRows();
+  };
+
+  window.renderAttOrderRows = function() {
+    var order = (rootDB && rootDB.attTypeOrder) ? rootDB.attTypeOrder : JSON.parse(JSON.stringify(defaultAttOrder));
+    if (rootDB) rootDB.attTypeOrder = order;
+    var box = document.getElementById('attOrderListBox');
+    if (!box) return;
+    box.innerHTML = order.map(function(item, i) {
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:6px;background:#f8fafc;">' +
+        '<b style="font-size:13.5px;color:#1e293b;">' + (i + 1) + '. ' + item.label + '</b>' +
+        '<div>' +
+          '<button type="button" class="btn" style="background:#0f766e;padding:4px 9px;" onclick="window.moveAttOrder(' + i + ', -1)">↑</button>' +
+          '<button type="button" class="btn" style="background:#2563eb;padding:4px 9px;" onclick="window.moveAttOrder(' + i + ', 1)">↓</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  };
+
+  window.moveAttOrder = function(idx, dir) {
+    var order = rootDB.attTypeOrder || JSON.parse(JSON.stringify(defaultAttOrder));
+    var target = idx + dir;
+    if (target < 0 || target >= order.length) return;
+    var tmp = order[idx];
+    order[idx] = order[target];
+    order[target] = tmp;
+    rootDB.attTypeOrder = order;
+    window.renderAttOrderRows();
+  };
+
+  var _prevInitAtt = window.initAttendancePanel;
+  window.initAttendancePanel = function() {
+    if (typeof _prevInitAtt === 'function') _prevInitAtt();
+    var sel = document.getElementById('attType');
+    if (sel && !document.getElementById('btnSortAttType')) {
+      var btn = document.createElement('button');
+      btn.id = 'btnSortAttType';
+      btn.type = 'button';
+      btn.className = 'btn noprint';
+      btn.style.cssText = 'background:#475569;padding:5px 8px;font-size:11px;margin-left:4px;';
+      btn.innerText = '⇅ সাজান';
+      btn.onclick = window.openAttOrderModal;
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+      applyAttDropdownOrder();
+    }
+  };
+  var _prevSaveAtt = window.saveAttSettings;
+  window.saveAttSettings = function() {
+    if (typeof _prevSaveAtt === 'function') _prevSaveAtt();
+    if (typeof drawAttendanceSheet === 'function') drawAttendanceSheet();
+  };
+
+  window.drawAttendanceSheet = function() {
+    if (typeof initAttendancePanel === 'function') initAttendancePanel();
+    var type = document.getElementById('attType').value;
+    var dt = document.getElementById('attDate').value;
+    var cls = document.getElementById('attCls').value;
+    var groupKey = type === 'student' ? ('student_' + cls + '_' + dt) : (type + '_' + dt);
+    if (!db.attendance) db.attendance = {};
+    if (!db.attendance[groupKey]) db.attendance[groupKey] = {};
+
+    document.getElementById('attMadTitle').innerText = rootDB.name;
+    document.getElementById('attSubTitle').innerText = (type === 'student' ? ('শ্রেণি: ' + cls) : (type === 'teacher' ? 'শিক্ষকবৃন্দ হাজিরা খাতা' : 'কর্মচারীবৃন্দ হাজিরা খাতা')) + ' | তারিখ: ' + dt;
+
+    var autoMuh = (db.tc || new Array()).find(function(t) { return t.r && (t.r.indexOf('মুহতামিম') !== -1 || t.r.indexOf('অধ্যক্ষ') !== -1); });
+    var rawMuh = (db.attSettings && db.attSettings.muhtamimPhone && db.attSettings.muhtamimPhone.trim()) ? db.attSettings.muhtamimPhone.trim() : (autoMuh ? autoMuh.p : '');
+    var muhNum = formatCleanWaPhone(rawMuh);
+
+    var inpMuh = document.getElementById('attMuhtamimPhone');
+    if (inpMuh && !inpMuh.value.trim() && rawMuh) inpMuh.value = rawMuh;
+
+    var list = type === 'student' ? (db.st[cls] || new Array()).map(function(s) {
+      var waPh = (s.bio && s.bio.gphone && s.bio.gphone.trim()) ? s.bio.gphone.trim() : s.p;
+      return { id: 'r_' + s.r, code: s.r, name: s.n, sub: '', phone: waPh, isMuh: false };
+    }) : (type === 'teacher' ? (db.tc || new Array()) : (db.emp || new Array())).map(function(x, i) {
+      var isM = (x.r && (x.r.indexOf('মুহতামিম') !== -1 || x.r.indexOf('অধ্যক্ষ') !== -1));
+      return { id: 'i_' + i, code: (type === 'teacher' ? 'T-' : 'E-') + (i + 1), name: x.n, sub: x.r, phone: x.p, isMuh: isM };
+    });
+
+    var tbl = document.getElementById('tAtt');
+    tbl.innerHTML = type === 'student'
+      ? '<tr><th>রোল</th><th>শিক্ষার্থীর নাম</th><th>সময়</th><th class="noprint">হাজিরা</th><th>স্ট্যাটাস</th><th class="noprint">বার্তা (WhatsApp)</th></tr>'
+      : '<tr><th>আইডি</th><th>নাম</th><th>পদবি</th><th>সময়</th><th class="noprint">হাজিরা</th><th>স্ট্যাটাস</th><th class="noprint">বার্তা (WhatsApp)</th></tr>';
+
+    var cur = db.attendance[groupKey];
+    var waBase = 'https://' + new Array('wa', 'me').join('.') + '/';
+
+    list.forEach(function(item) {
+      var st = cur[item.id] || '';
+      var scanTime = cur[item.id + '_time'] || '-';
+      var btnHtml = new Array('P', 'A', 'L', 'SL').map(function(code) {
+        var lbl = { P: 'উপস্থিত', A: 'অনুপস্থিত', L: 'দেরি', SL: 'ছুটি' }[code];
+        var bg = cur[item.id] === code ? ({ P: '#16a34a', A: '#dc2626', L: '#d97706', SL: '#0284c7' }[code]) : '#e2e8f0';
+        var clr = cur[item.id] === code ? 'white' : '#334155';
+        return '<button class="btn noprint" style="background:' + bg + '; color:' + clr + '; padding:4px 6px; font-size:10.5px; margin:1px;" onclick="setAttStatus(\'' + groupKey + '\', \'' + item.id + '\', \'' + code + '\')">' + lbl + '</button>';
+      }).join('');
+
+      var printStatus = { P: 'উপস্থিত', A: 'অনুপস্থিত', L: 'দেরিতে উপস্থিত', SL: 'অনুমোদিত ছুটি' }[cur[item.id]] || '-';
+      var waBtn = '-';
+
+      if (st === 'P' || st === 'A' || st === 'L') {
+        var reasonText = st === 'P'
+          ? 'আজ (' + dt + ') ' + scanTime + ' মিনিটে যথাসময়ে মাদ্রাসায় উপস্থিত হয়েছেন।'
+          : (st === 'A'
+            ? 'আজ (' + dt + ') পুরো ক্লাস সময়ে মাদ্রাসায় অনুপস্থিত ছিলেন। ছুটি ব্যতীত অনুপস্থিতির কারণ অফিসে এসে দর্শানোর জন্য অনুরোধ করা হলো।'
+            : 'আজ (' + dt + ') ক্লাস শুরুর নির্ধারিত সময়ের পর (' + scanTime + ') দেরিতে উপস্থিত হয়েছেন। দেরির কারণ অফিসে জানানোর জন্য অনুরোধ করা হলো।');
+
+        if (type === 'student') {
+          var cleanNum = formatCleanWaPhone(item.phone);
+          var waMsg = 'আসসালামু আলাইকুম, আপনার সন্তান *' + item.name + '* (শ্রেণি: ' + cls + ', রোল: ' + item.code + ') ' + reasonText + ' — ' + rootDB.name;
+          waBtn = cleanNum ? '<button class="btn" style="background:#22c55e; font-size:10.5px; padding:4px 7px;" onclick="window.open(\'' + waBase + cleanNum + '?text=' + encodeURIComponent(waMsg) + '\')">📲 অভিভাবক</button>' : '<small style="color:#dc2626;">নম্বর নেই</small>';
+        } else if (item.isMuh) {
+          var mWaMsg = 'আসসালামু আলাইকুম, প্রশাসনিক জবাবদিহিতার অংশ হিসেবে জানানো যাচ্ছে যে, মুহতামিম/অধ্যক্ষ *' + item.name + '* ' + reasonText + ' — ' + rootDB.name;
+          var btns = '';
+          (rootDB.committee || new Array()).forEach(function(cm) {
+            var cPh = formatCleanWaPhone(cm.phone);
+            if (cPh) btns += '<button class="btn" style="background:#d97706; font-size:10px; padding:3px 6px; margin:1px;" onclick="window.open(\'' + waBase + cPh + '?text=' + encodeURIComponent(mWaMsg) + '\')">📲 কমিটি (' + cm.name + ')</button>';
+          });
+          (db.tc || new Array()).forEach(function(tcItem) {
+            if (tcItem.n !== item.name) {
+              var tPh = formatCleanWaPhone(tcItem.p);
+              if (tPh) btns += '<button class="btn" style="background:#0284c7; font-size:10px; padding:3px 6px; margin:1px;" onclick="window.open(\'' + waBase + tPh + '?text=' + encodeURIComponent(mWaMsg) + '\')">📲 শিক্ষক (' + tcItem.n + ')</button>';
+            }
+          });
+          waBtn = btns || '<small style="color:#dc2626;">কমিটি/শিক্ষকের নম্বর নেই</small>';
+        } else {
+          var tWaMsg = 'আসসালামু আলাইকুম মুহতারাম, ' + item.sub + ' *' + item.name + '* ' + reasonText + ' — ' + rootDB.name;
+          waBtn = muhNum ? '<button class="btn" style="background:#22c55e; font-size:10.5px; padding:4px 7px;" onclick="window.open(\'' + waBase + muhNum + '?text=' + encodeURIComponent(tWaMsg) + '\')">📲 মুহতামিম</button>' : '<small style="color:#dc2626;">শিক্ষক তালিকায় মুহতামিমের নম্বর দিন</small>';
+        }
+      }
+
+      var midCol = type === 'student' ? '' : '<td>' + item.sub + '</td>';
+      tbl.innerHTML += '<tr><td><b>' + item.code + '</b></td><td style="text-align:left;"><b>' + item.name + '</b></td>' + midCol + '<td>' + scanTime + '</td><td class="noprint">' + btnHtml + '</td><td><b>' + printStatus + '</b></td><td class="noprint">' + waBtn + '</td></tr>';
+    });
+
+    var lvList = db.leaves || new Array();
+    document.getElementById('attLeaveSummary').innerHTML = lvList.length > 0 ? ('<b>📝 অনুমোদিত ছুটির তালিকা:</b><br>' + lvList.map(function(l, idx) {
+      return '• <b>' + l.name + '</b> — ' + l.days + ' (' + l.reason + ') <button class="btn noprint" style="background:#dc2626; padding:1px 5px; font-size:10px;" onclick="db.leaves.splice(' + idx + ',1); drawAttendanceSheet(); saveAll(true);">X</button>';
+    }).join('<br>')) : '';
+  };
+})();
+</script>
 </body>
 </html>
 
