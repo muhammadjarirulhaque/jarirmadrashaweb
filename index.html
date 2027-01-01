@@ -2683,7 +2683,36 @@ function injectSignaturesIntoContainer(container) {
   }
 })();
 </script>
+<style>
+  /* প্রবেশপত্র: মোবাইল প্রিভিউ ও A4 প্রিন্ট */
+  .admit-page { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; gap: 12px !important; width: 100% !important; padding: 6px !important; background: white !important; margin-bottom: 12px !important; }
+  .admit-card { border: 2px solid #0f766e !important; border-radius: 8px !important; padding: 10px 12px !important; background: #ffffff !important; height: auto !important; min-height: auto !important; max-height: none !important; overflow: visible !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-sizing: border-box !important; }
+  .admit-sign-row { display: flex !important; justify-content: space-between !important; align-items: flex-end !important; margin-top: 28px !important; padding-top: 4px !important; font-size: 10.5px !important; font-weight: bold !important; }
+
+  /* আইডি কার্ড: মোবাইল প্রিভিউ */
+  .id-page { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)) !important; gap: 12px !important; width: 100% !important; padding: 6px !important; background: white !important; margin-bottom: 12px !important; justify-items: center !important; }
+  .id-card { width: 100% !important; max-width: 240px !important; border: 2px solid #0f766e !important; border-radius: 10px !important; padding: 0 !important; background: #ffffff !important; height: auto !important; min-height: auto !important; max-height: none !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; box-sizing: border-box !important; }
+  .id-banner { background: #0f766e !important; color: #ffffff !important; text-align: center !important; padding: 8px 6px !important; width: 100% !important; display: block !important; }
+  .id-banner div { text-align: center !important; width: 100% !important; }
+  .id-footer { background: #f0fdf4 !important; border-top: 1px solid #bbf7d0 !important; padding: 6px 8px !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 4px !important; }
+  .id-footer span:first-child { font-size: 8.5px !important; color: #047857 !important; font-weight: bold !important; white-space: normal !important; max-width: 100% !important; }
+  .id-footer span:last-child { align-self: flex-end !important; margin-top: 12px !important; font-size: 9px !important; }
+
+  /* A4 প্রিন্ট: হুবহু আন্তর্জাতিক CR80 স্ট্যান্ডার্ড সাইজ (54mm x 85.6mm) */
+  @media print {
+    .admit-page { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    .admit-card { height: auto !important; break-inside: avoid !important; }
+    .id-page { grid-template-columns: repeat(3, 54mm) !important; justify-content: center !important; gap: 8mm !important; }
+    .id-card { width: 54mm !important; max-width: 54mm !important; height: 85.6mm !important; min-height: 85.6mm !important; max-height: 85.6mm !important; break-inside: avoid !important; }
+    .id-banner { padding: 4px 3px !important; }
+    .id-banner div:first-child { font-size: 10px !important; }
+    .id-banner div:nth-child(2) { font-size: 7px !important; }
+    .id-photo { width: 38px !important; height: 44px !important; }
+    .id-info-box { font-size: 7.8px !important; padding: 2px 5px !important; line-height: 1.32 !important; }
+    .id-footer { padding: 3px 5px !important; gap: 2px !important; }
+    .id-footer span:first-child { font-size: 7px !important; }
+    .id-footer span:last-child { margin-top: 8px !important; font-size: 7.5px !important; }
+  }
+</style>
 </body>
 </html>
-
-
