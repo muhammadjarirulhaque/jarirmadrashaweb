@@ -2834,6 +2834,152 @@ document.addEventListener('click', function(e) {
   };
 })();
 </script>
+<script>
+function calcLateDurationBn(startTimeStr, now24Str) {
+  if (!startTimeStr || !now24Str) return '';
+  var sParts = startTimeStr.split(':');
+  var nParts = now24Str.split(':');
+  var startMins = (parseInt(sParts[0], 10) * 60) + parseInt(sParts[1], 10);
+  var nowMins = (parseInt(nParts[0], 10) * 60) + parseInt(nParts[1], 10);
+  var diff = nowMins - startMins;
+  if (diff <= 0) return '';
+  var hrs = Math.floor(diff / 60);
+  var mins = diff % 60;
+  var enToBn = function(num) {
+    return String(num).replace(/\d/g, function(d) { return '০১২৩৪৫৬৭৮৯'[d]; });
+  };
+  var res = '';
+  if (hrs > 0) res += enToBn(hrs) + ' ঘণ্টা ';
+  if (mins > 0) res += enToBn(mins) + ' মিনিট';
+  return res.trim();
+}
+
+window.openMuhtamimBroadcast = function(encodedMsg, muhName) {
+  var msg = decodeURIComponent(encodedMsg);
+  var waBase = 'https://' + ['wa', 'me'].join('.') + '/';
+  var targets = [];
+  (rootDB.committee || []).forEach(function(cm) {
+    var ph = formatCleanWaPhone(cm.phone);
+    if (ph) targets.push({ role: 'কমিটি', name: cm.name, phone: ph });
+  });
+  (db.tc || []).forEach(function(tcItem) {
+    if (tcItem.n !== muhName) {
+      var ph = formatCleanWaPhone(tcItem.p);
+      if (ph) targets.push({ role: 'শিক্ষক', name: tcItem.n, phone: ph });
+    }
+  });
+  if (targets.length === 0) {
+    alert('⚠️ কমিটি বা সাধারণ শিক্ষকদের মোবাইল নম্বর যুক্ত নেই!');
+    return;
+  }
+  var old = document.getElementById('muhBroadcastModal');
+  if (old) old.remove();
+  var modal = document.createElement('div');
+  modal.id = 'muhBroadcastModal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);display:flex;justify-content:center;align-items:center;z-index:99999;padding:15px;';
+  var rowsHtml = targets.map(function(t, idx) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:6px;background:#f8fafc;">' +
+      '<div><span style="background:' + (t.role === 'কমিটি' ? '#d97706' : '#0284c7') + ';color:white;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:bold;">' + t.role + '</span> <b>' + t.name + '</b></div>' +
+      '<a href="' + waBase + t.phone + '?text=' + encodeURIComponent(msg) + '" target="_blank" class="btn" style="background:#22c55e;text-decoration:none;padding:5px 10px;font-size:11.5px;">📲 পাঠান</a>' +
+    '</div>';
+  }).join('');
+
+  modal.innerHTML = '<div style="background:white;width:100%;max-width:420px;padding:16px;border-radius:10px;border:2.5px solid #d97706;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d97706;padding-bottom:6px;margin-bottom:10px;">' +
+      '<h3 style="margin:0;color:#b45309;font-size:15.5px;">📢 কমিটি ও শিক্ষকদের বার্তা পাঠান</h3>' +
+      '<button type="button" class="btn" style="background:#dc2626;" onclick="document.getElementById(\'muhBroadcastModal\').remove()">বন্ধ</button>' +
+    '</div>' +
+    '<div style="background:#fffbeb;border:1px solid #fde68a;padding:8px;border-radius:6px;font-size:12px;margin-bottom:10px;color:#334155;">' + msg + '</div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:10px;">' +
+      '<button type="button" class="btn" style="flex:1;background:#047857;padding:9px;font-size:12.5px;" id="btnSendAllMuh">🚀 এক ক্লিকে সবাইকে পাঠান (' + targets.length + ' জন)</button>' +
+      '<button type="button" class="btn" style="background:#475569;padding:9px;" onclick="prompt(\'বার্তাটি কপি করে গ্রুপে দিন:\', \'' + msg.replace(/'/g, "") + '\')">📋 কপি</button>' +
+    '</div>' +
+    '<div style="max-height:220px;overflow-y:auto;">' + rowsHtml + '</div>' +
+  '</div>';
+  document.body.appendChild(modal);
+
+  document.getElementById('btnSendAllMuh').onclick = function() {
+    targets.forEach(function(t, i) {
+      setTimeout(function() {
+        window.open(waBase + t.phone + '?text=' + encodeURIComponent(msg), '_blank');
+      }, i * 600);
+    });
+  };
+};
+
+(function() {
+  var _origSetAtt = window.setAttStatus;
+  window.setAttStatus = function(key, id, st) {
+    if (typeof _origSetAtt === 'function') _origSetAtt(key, id, st);
+    if (st === 'L' && db.attendance && db.attendance[key]) {
+      var startT = (db.attSettings && db.attSettings.startTime) ? db.attSettings.startTime : '08:30';
+      db.attendance[key][id + '_late'] = calcLateDurationBn(startT, getCurrentTime24());
+    } else if (db.attendance && db.attendance[key]) {
+      delete db.attendance[key][id + '_late'];
+    }
+    if (typeof drawAttendanceSheet === 'function') drawAttendanceSheet();
+  };
+
+  var _origProcessQr = window.processScannedQr;
+  window.processScannedQr = function(qrText) {
+    if (typeof _origProcessQr === 'function') _origProcessQr(qrText);
+    var parts = qrText.split('|');
+    var dt = document.getElementById('attDate').value || new Date().toISOString().split('T')[0];
+    var startT = (db.attSettings && db.attSettings.startTime) ? db.attSettings.startTime : '08:30';
+    var lateText = calcLateDurationBn(startT, getCurrentTime24());
+    if (lateText && db.attendance) {
+      var gKey = parts[0] === 'STU' ? ('student_' + parts[1] + '_' + dt) : ((parts[0] === 'TC' ? 'teacher_' : 'staff_') + dt);
+      var itemId = parts[0] === 'STU' ? ('r_' + parts[2]) : ('i_' + parts[1]);
+      if (db.attendance[gKey] && db.attendance[gKey][itemId] === 'L') {
+        db.attendance[gKey][itemId + '_late'] = lateText;
+        saveAll(true);
+        drawAttendanceSheet();
+      }
+    }
+  };
+
+  var _origDrawAtt = window.drawAttendanceSheet;
+  window.drawAttendanceSheet = function() {
+    if (typeof _origDrawAtt === 'function') _origDrawAtt();
+    var type = document.getElementById('attType').value;
+    var dt = document.getElementById('attDate').value;
+    var cls = document.getElementById('attCls').value;
+    var groupKey = type === 'student' ? ('student_' + cls + '_' + dt) : (type + '_' + dt);
+    var cur = (db.attendance && db.attendance[groupKey]) ? db.attendance[groupKey] : {};
+    var rows = document.querySelectorAll('#tAtt tr');
+    var timeColIdx = type === 'student' ? 2 : 3;
+    var statusColIdx = type === 'student' ? 4 : 5;
+    var waColIdx = type === 'student' ? 5 : 6;
+
+    for (var i = 1; i < rows.length; i++) {
+      var cells = rows[i].querySelectorAll('td');
+      if (!cells.length) continue;
+      var itemId = type === 'student' ? ('r_' + cells[0].innerText.trim()) : ('i_' + (i - 1));
+      var st = cur[itemId] || '';
+      var lateVal = cur[itemId + '_late'] || '';
+
+      if (st === 'L' && lateVal) {
+        cells[timeColIdx].innerHTML += '<br><small style="color:#d97706;font-weight:bold;">(' + lateVal + ' দেরি)</small>';
+        cells[statusColIdx].innerHTML = '<b style="color:#d97706;">দেরি (' + lateVal + ')</b>';
+      }
+
+      if (type === 'teacher' && (st === 'P' || st === 'A' || st === 'L')) {
+        var tcItem = (db.tc || [])[i - 1];
+        if (tcItem && tcItem.r && (tcItem.r.indexOf('মুহতামিম') !== -1 || tcItem.r.indexOf('অধ্যক্ষ') !== -1)) {
+          var scanTime = cur[itemId + '_time'] || '-';
+          var reasonText = st === 'P'
+            ? 'আজ (' + dt + ') ' + scanTime + ' মিনিটে যথাসময়ে মাদ্রাসায় উপস্থিত হয়েছেন।'
+            : (st === 'A'
+              ? 'আজ (' + dt + ') পুরো ক্লাস সময়ে মাদ্রাসায় অনুপস্থিত ছিলেন।'
+              : 'আজ (' + dt + ') নির্ধারিত সময়ের পর (' + scanTime + ') ' + (lateVal ? '[' + lateVal + ' দেরিতে] ' : '') + 'উপস্থিত হয়েছেন।');
+          var mWaMsg = 'আসসালামু আলাইকুম, প্রশাসনিক জবাবদিহিতার অংশ হিসেবে জানানো যাচ্ছে যে, মুহতামিম/অধ্যক্ষ *' + tcItem.n + '* ' + reasonText + ' — ' + rootDB.name;
+          cells[waColIdx].innerHTML = '<button type="button" class="btn" style="background:#d97706;font-size:10.5px;padding:4px 8px;" onclick="window.openMuhtamimBroadcast(\'' + encodeURIComponent(mWaMsg) + '\', \'' + tcItem.n.replace(/'/g, "") + '\')">📲 কমিটি ও শিক্ষকবৃন্দ</button>';
+        }
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
